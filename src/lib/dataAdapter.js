@@ -4,7 +4,7 @@ const tables={diaries:'diaries',tarot_readings:'tarot_readings',people:'people',
 function cloudRow(store,row,userId){
  if(store==='diaries')return {id:row.id,user_id:userId,diary_date:row.diary_date,mood:row.mood,life_log:row.life_log||'',moon_phase:row.moon_phase||null,moon_sign:row.moon_sign||null};
  if(store==='tarot_readings')return {id:row.id,user_id:userId,reading_date:row.reading_date,draw_mode:row.draw_mode,spread_type:row.spread_type,question:row.question||'',cards:row.cards||[],intuition:row.intuition||'',interpretation:row.interpretation||{},reflection:row.reflection||'',share_tone:row.share_tone||'',moon_phase:row.moon_phase||null,moon_sign:row.moon_sign||null,created_at:row.created_at||new Date().toISOString()};
- if(store==='people')return {...row,user_id:userId};
+ if(store==='people')return {...row,birth_date:row.birth_date||null,birth_time:row.birth_time||null,latitude:row.latitude===''||row.latitude===undefined?null:Number(row.latitude),longitude:row.longitude===''||row.longitude===undefined?null:Number(row.longitude),user_id:userId};
  if(store==='natal_interpretations')return {id:row.id,user_id:userId,person_id:row.person_id,payload:row.payload||row};
  if(store==='transit_analyses')return {id:row.id,user_id:userId,person_id:row.person_id,analysis_date:row.analysis_date,payload:row.payload||row};
  if(store==='decision_advices')return {id:row.id,user_id:userId,person_id:row.person_id,title:row.title,start_date:row.start_date,end_date:row.end_date,options:row.options||[],payload:row.payload||row};
