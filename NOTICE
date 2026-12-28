@@ -1,0 +1,9 @@
+Third-party notices for Synchronicity Journal
+
+@zodiacs/engine 3.0.0
+Copyright (c) 2026 Zodiacs.org
+License: MIT AND CC-BY-4.0.
+The code is MIT-licensed. The Delta-T table data included by the package is licensed under CC BY 4.0. The package's NOTICE and licensing materials are included in its published distribution.
+Project: https://github.com/zodiacs-org/engine
+
+The optional DE440 pack used by this application is a refit by Zodiacs.org of NAIF's DE440 planetary ephemeris kernel. It is not reviewed or endorsed by NASA/JPL. The package records the source kernel and checksum in its own NOTICE and LICENSING.md.
