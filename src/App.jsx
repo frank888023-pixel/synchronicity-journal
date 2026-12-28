@@ -40,7 +40,8 @@ export default function App(){
  useEffect(()=>{if(!ready)return;loadAll().catch(e=>setMessage('讀取資料失敗：'+e.message));local.counts().then(setGuestCounts).catch(()=>{});},[ready,mode,user?.id]);
  useEffect(()=>{setDiary(diaries.find(x=>x.diary_date===date)||emptyDiary(date));setMonth(date.slice(0,7));},[date,diaries]);
  useEffect(()=>{if(!showCalendar)return;const d0=new Date(month+'-01T12:00:00'),n=new Date(d0.getFullYear(),d0.getMonth()+1,0).getDate(),found={};for(let i=1;i<=n;i++){const d=month+'-'+String(i).padStart(2,'0'),m=moonInfo(zonedDateTime(d,'12:00','Asia/Taipei'));if(m.phase==='新月'||m.phase==='滿月')found[d]=m.phase;}setLunarDays(found);},[showCalendar,month]);
- useEffect(()=>{if(user?.email&&!feedbackContact)setFeedbackContact(user.email)},[user?.email]);\n useEffect(()=>{if(mode==='cloud'&&user&&supabase){supabase.rpc('is_feedback_admin').then(({data})=>setAdmin(Boolean(data))).catch(()=>setAdmin(false));}},[mode,user?.id]);
+ useEffect(()=>{if(user?.email&&!feedbackContact)setFeedbackContact(user.email)},[user?.email]);
+ useEffect(()=>{if(mode==='cloud'&&user&&supabase){supabase.rpc('is_feedback_admin').then(({data})=>setAdmin(Boolean(data))).catch(()=>setAdmin(false));}},[mode,user?.id]);
  async function saveDiary(p){const next={...diary,...p,diary_date:date,moon_phase:moon.phase,moon_sign:moon.moonSign};setDiary(next);try{await save('diaries',next,{mode,user});setDiaries(old=>[...old.filter(x=>x.diary_date!==date),next]);setMessage('已儲存');}catch(e){setMessage('儲存失敗：'+e.message)}}
  async function login(){if(!supabase){setMessage('尚未設定雲端登入環境');return;}const {error}=await supabase.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin}});if(error)setMessage(error.message);}
  async function logout(){await supabase.auth.signOut();setSession(null);setMode('guest');setPage('diary');}
