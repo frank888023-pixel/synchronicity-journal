@@ -3,7 +3,7 @@ import {supabase} from './supabase.js';
 const tables={diaries:'diaries',tarot_readings:'tarot_readings',people:'people',natal_interpretations:'natal_interpretations',transit_analyses:'transit_analyses',decision_advices:'decision_advices',app_settings:'app_settings'};
 function cloudRow(store,row,userId){
  if(store==='diaries')return {id:row.id,user_id:userId,diary_date:row.diary_date,mood:row.mood,life_log:row.life_log||'',moon_phase:row.moon_phase||null,moon_sign:row.moon_sign||null};
- if(store==='tarot_readings')return {id:row.id,user_id:userId,reading_date:row.reading_date,draw_mode:row.draw_mode,spread_type:row.spread_type,question:row.question||'',cards:row.cards||[],intuition:row.intuition||'',interpretation:row.interpretation||{},moon_phase:row.moon_phase||null,moon_sign:row.moon_sign||null,created_at:row.created_at||new Date().toISOString()};
+ if(store==='tarot_readings')return {id:row.id,user_id:userId,reading_date:row.reading_date,draw_mode:row.draw_mode,spread_type:row.spread_type,question:row.question||'',cards:row.cards||[],intuition:row.intuition||'',interpretation:row.interpretation||{},reflection:row.reflection||'',share_tone:row.share_tone||'',moon_phase:row.moon_phase||null,moon_sign:row.moon_sign||null,created_at:row.created_at||new Date().toISOString()};
  if(store==='people')return {...row,user_id:userId};
  if(store==='natal_interpretations')return {id:row.id,user_id:userId,person_id:row.person_id,payload:row.payload||row};
  if(store==='transit_analyses')return {id:row.id,user_id:userId,person_id:row.person_id,analysis_date:row.analysis_date,payload:row.payload||row};
