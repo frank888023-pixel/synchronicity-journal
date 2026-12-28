@@ -19,7 +19,7 @@ const tarotKey=r=>[r.reading_date,(r.cards||[]).map(c=>c.id+':'+c.orientation).j
 const shortDate=d=>new Intl.DateTimeFormat('zh-TW',{month:'numeric',day:'numeric'}).format(new Date(d+'T12:00:00'));
 const degree=d=>{const n=((d%360)+360)%360;return Math.floor(n%30)+'°'+String(Math.floor((n%1)*60)).padStart(2,'0')+'′';};
 const dailyText=(moon)=>({title:moon.phase+'的節奏',sections:[['觀察','今天可以先留意自己正在累積的感受與反應，不必急著替每件事下結論。'],['整理','把最重要的一件事拆成可完成的小步驟，讓注意力回到眼前。'],['提醒','如果遇到不確定的情況，先確認資訊，再決定要投入多少心力。']]});
-function buildTransferData(data,cloudData,choices,user){
+async function buildTransferData(data,cloudData,choices,user){
  const report={inserted:0,skipped:0,conflicts:0};
  const cloudDiaryByDate=new Map(cloudData.diaries.map(x=>[x.diary_date,x]));
  for(const d of data.diaries){const existing=cloudDiaryByDate.get(d.diary_date);if(existing){report.conflicts++;const choice=choices[d.diary_date];if(!choice)throw new Error('仍有日記衝突尚未解決');if(choice==='cloud'){report.skipped++;continue;}const merged=choice==='merge'?{...existing,mood:existing.mood||d.mood,life_log:existing.life_log||d.life_log}:{...existing,mood:d.mood,life_log:d.life_log};await save('diaries',{...merged,id:existing.id},{mode:'cloud',user});report.inserted++;}else{await save('diaries',d,{mode:'cloud',user});report.inserted++;}}
