@@ -1,0 +1,8 @@
+const DB_NAME='synchronicity-journal'; const DB_VERSION=1;
+const STORES=['diaries','tarot_readings','app_settings'];
+function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,DB_VERSION);req.onupgradeneeded=()=>{const db=req.result;for(const name of STORES){if(!db.objectStoreNames.contains(name))db.createObjectStore(name,{keyPath:'id'});} };req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
+export async function all(store){const db=await openDB();return new Promise((resolve,reject)=>{const tx=db.transaction(store,'readonly'),r=tx.objectStore(store).getAll();r.onsuccess=()=>resolve(r.result||[]);r.onerror=()=>reject(r.error);tx.oncomplete=()=>db.close();});}
+export async function put(store,value){const db=await openDB();return new Promise((resolve,reject)=>{const tx=db.transaction(store,'readwrite');tx.objectStore(store).put({...value,id:value.id||crypto.randomUUID()});tx.oncomplete=()=>{db.close();resolve(true)};tx.onerror=()=>{db.close();reject(tx.error)};});}
+export async function remove(store,id){const db=await openDB();return new Promise((resolve,reject)=>{const tx=db.transaction(store,'readwrite');tx.objectStore(store).delete(id);tx.oncomplete=()=>{db.close();resolve(true)};tx.onerror=()=>reject(tx.error)});}
+export async function clearAll(){const db=await openDB();return new Promise((resolve,reject)=>{const tx=db.transaction(STORES,'readwrite');STORES.forEach(s=>tx.objectStore(s).clear());tx.oncomplete=()=>{db.close();resolve(true)};tx.onerror=()=>reject(tx.error)});}
+export async function counts(){const out={};for(const s of STORES)out[s]=(await all(s)).length;return out;}
