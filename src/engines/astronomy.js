@@ -1,7 +1,5 @@
 import {natalChart,positions as enginePositions,moonPhase as engineMoonPhase} from '@zodiacs/engine';
-import {useDe440 as loadDe440Pack} from '@zodiacs/engine/de440/pack';
-let ready=false;
-function ensureEphemeris(){if(!ready){loadDe440Pack();ready=true;}}
+function ensureEphemeris(){}
 const BODY_NAMES={Sun:'太陽',Moon:'月亮',Mercury:'水星',Venus:'金星',Mars:'火星',Jupiter:'木星',Saturn:'土星',Uranus:'天王星',Neptune:'海王星',Pluto:'冥王星','North Node':'北交點','South Node':'南交點'};
 export const SIGNS=['牡羊座','金牛座','雙子座','巨蟹座','獅子座','處女座','天秤座','天蠍座','射手座','摩羯座','水瓶座','雙魚座'];
 const SIGN_SLUGS=['aries','taurus','gemini','cancer','leo','virgo','libra','scorpio','sagittarius','capricorn','aquarius','pisces'];
