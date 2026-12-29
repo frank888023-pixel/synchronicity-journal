@@ -7,11 +7,19 @@ function questionTopic(question){
  return {label:'目前情況',frames:['核心情況','需要留意的因素','可採取的方向'],focus:'當前情況、尚未看清的因素與下一步'};
 }
 function positionContext(index,count,topic,question){
- if(count===1)return '作為這個問題的核心訊息，這張牌提醒你留意'+topic.focus+'。';
- if(count===2){const frames=/感情|關係|伴侶|愛情|交往|婚姻/.test(question)?['你目前的情感狀態','關係中的互動與回應']:['目前條件與狀態','下一步可採取的方向'];return '放在'+frames[index]+'這個面向，請對照'+topic.focus+'。';}
- if(count===3)return '放在'+topic.frames[index]+'這個面向，請對照'+topic.focus+'。';
- const choiceFrames=['選項 A 的可能結果','選項 A 的推進過程','目前共同狀態','選項 B 的推進過程','選項 B 的可能結果'];
- return '放在'+choiceFrames[index]+'這個面向，請留意它與另一條路徑的差異，不把單張牌當成確定預言。';
+ if(count===1)return '這張牌聚焦於問題本身，提醒你留意'+topic.focus+'。';
+ if(count===2){
+  const frames=/感情|關係|伴侶|愛情|交往|婚姻/.test(question)
+   ?['先辨認自己目前的情感需求與反應','再觀察互動中對方與外在條件帶來的影響']
+   :['先確認眼前的條件與限制','再思考接下來能採取的方向'];
+  return frames[index]+'，並對照'+topic.focus+'。';
+ }
+ if(count===3){
+  const frames=['先釐清目前已經形成的情況','接著辨認容易被忽略的影響因素','最後回到自己能採取的實際行動'];
+  return frames[index]+'；請對照'+topic.focus+'。';
+ }
+ const frames=['A 路徑可能帶來的結果值得如何理解','A 路徑推進時可能需要面對哪些過程','兩個選項共同面對的現況與限制','B 路徑推進時可能需要面對哪些過程','B 路徑可能帶來的結果值得如何理解'];
+ return frames[index]+'；請比較兩條路徑的資源、代價與可逆性，不把單張牌當成確定預言。';
 }
 export function buildInterpretation(cards,question=''){
  const topic=questionTopic(question),entries=cards.map((c,i)=>{
