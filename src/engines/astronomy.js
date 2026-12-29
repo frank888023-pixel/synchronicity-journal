@@ -1,6 +1,8 @@
-import {natalChart,positions as enginePositions,moonPhase as engineMoonPhase} from '@zodiacs/engine';
+import {natalChart,positions as enginePositions,moonPhase as engineMoonPhase,chartPoints} from '@zodiacs/engine';
 
-const BODY_NAMES={Sun:'太陽',Moon:'月亮',Mercury:'水星',Venus:'金星',Mars:'火星',Jupiter:'木星',Saturn:'土星',Uranus:'天王星',Neptune:'海王星',Pluto:'冥王星','North Node':'北交點','South Node':'南交點'};
+const BODY_NAMES={Sun:'太陽',Moon:'月亮',Mercury:'水星',Venus:'金星',Mars:'火星',Jupiter:'木星',Saturn:'土星',Uranus:'天王星',Neptune:'海王星',Pluto:'冥王星','North Node':'北交點','South Node':'南交點',Chiron:'凱龍星',Ceres:'穀神星',Pallas:'智神星',Juno:'婚神星',Vesta:'灶神星'};
+const POINT_NAMES={'Mean Node':'平均北交點','Mean South Node':'平均南交點','Black Moon Lilith':'黑月莉莉絲','True Black Moon Lilith':'真莉莉絲',Vertex:'宿命點','East Point':'東方點','Lot of Fortune':'福點','Lot of Spirit':'精神點','Lot of Eros':'愛欲點','Lot of Necessity':'必然點','Lot of Courage':'勇氣點','Lot of Victory':'勝利點','Lot of Nemesis':'宿命點'};
+const NODE_NAMES=['北交點','南交點'];
 export const SIGNS=['牡羊座','金牛座','雙子座','巨蟹座','獅子座','處女座','天秤座','天蠍座','射手座','摩羯座','水瓶座','雙魚座'];
 const SIGN_SLUGS=['aries','taurus','gemini','cancer','leo','virgo','libra','scorpio','sagittarius','capricorn','aquarius','pisces'];
 export const PLANETS=['太陽','月亮','水星','金星','火星','木星','土星','天王星','海王星','冥王星'];
@@ -27,7 +29,34 @@ export function zonedDateTime(date,time='12:00',timeZone='Asia/Taipei'){
  return new Date(target-(zoneAsUtc-target));
 }
 function mapBody(p){return {name:BODY_NAMES[p.body]||p.body,longitude:norm(p.lon),latitude:p.lat,retrograde:Boolean(p.retrograde),speed:p.speed,sign:signOf(p.lon)};}
-export function positions(date){return enginePositions(date).map(mapBody).filter(p=>PLANETS.includes(p.name));}
+export function positions(date,includeNodes=false){return enginePositions(date).map(mapBody).filter(p=>PLANETS.includes(p.name)||(includeNodes&&NODE_NAMES.includes(p.name)));}
+function mapPoint(p){return {name:POINT_NAMES[p.point]||p.point,longitude:norm(p.lon),latitude:p.lat,retrograde:typeof p.speed==='number'&&p.speed<0,speed:p.speed,sign:signOf(p.lon)};}
+const MINOR_KEYS={chiron:'Chiron',ceres:'Ceres',pallas:'Pallas',juno:'Juno',vesta:'Vesta'};
+async function optionalMinorPositions(date,options){
+ const names=Object.entries(MINOR_KEYS).filter(([key])=>options[key]).map(([,name])=>name);
+ if(!names.length)return [];
+ const {minorBodyPositions}=await import('@zodiacs/engine/minor-bodies');
+ return minorBodyPositions(date,names).map(mapBody);
+}
+function optionalPoints(chart,options){
+ const wanted=new Set();
+ if(options.meanNodes){wanted.add('Mean Node');wanted.add('Mean South Node');}
+ if(options.lilith)wanted.add('Black Moon Lilith');
+ if(options.trueLilith)wanted.add('True Black Moon Lilith');
+ if(options.vertex)wanted.add('Vertex');
+ if(options.eastPoint)wanted.add('East Point');
+ if(options.fortune)wanted.add('Lot of Fortune');
+ return chartPoints(chart).points.filter(p=>wanted.has(p.point)).map(mapPoint);
+}
+export async function positionsWithOptional(date,options={}){
+ const base=positions(date,Boolean(options.nodes));
+ if(options.meanNodes||options.lilith||options.trueLilith){
+  const chart=natalChart({utc:date,timeKnown:false});
+  base.push(...optionalPoints(chart,options));
+ }
+ base.push(...await optionalMinorPositions(date,options));
+ return base;
+}
 function angularDistance(a,b){const raw=Math.abs(norm(a)-norm(b));return Math.min(raw,360-raw);}
 export function aspectBetween(a,b,extraOrb=0,options={}){
  const separation=angularDistance(a,b),strict=Boolean(options.strict),includeMinor=Boolean(options.includeMinor);
@@ -91,12 +120,14 @@ export function aspectMatrix(items,options={}){
  const names=items.map(x=>x.name);
  return {names,rows:items.map(a=>({name:a.name,cells:items.map(b=>a.name===b.name?null:aspectBetween(a.longitude,b.longitude,((a.name==='太陽'||a.name==='月亮'||b.name==='太陽'||b.name==='月亮')?1.5:0),options))}))};
 }
-export function chartData(date,latitude,longitude,houseSystem='placidus',timeKnown=true,aspectOptions={}){
+export async function chartData(date,latitude,longitude,houseSystem='placidus',timeKnown=true,aspectOptions={}){
  const chart=natalChart({utc:date,latitude:latitude===null||latitude===undefined||latitude===''?undefined:Number(latitude),longitude:longitude===null||longitude===undefined||longitude===''?undefined:Number(longitude),houseSystem,timeKnown});
- const ps=chart.bodies.filter(p=>PLANETS.includes(BODY_NAMES[p.body])).map(mapBody);
- const angles=chart.angles?{ascendant:chart.angles.asc,midheaven:chart.angles.mc}:null;
- const all=[...ps,...(angles?[{name:'上升',longitude:angles.ascendant},{name:'天頂',longitude:angles.midheaven}]:[])];
- return {positions:ps,angles,houses:chart.houses?.cusps||null,aspects:aspects(all,aspectOptions),aspectMatrix:aspectMatrix(all,aspectOptions),patterns:detectAspectPatterns(all),yods:detectYods(all),ephemeris:chart.ephemeris?.name||'Astronomy Engine',flags:chart.flags||[],timeScale:chart.timeScale,aspectSettings:{strict:Boolean(aspectOptions.strict),includeMinor:Boolean(aspectOptions.includeMinor)}};
+ const options=aspectOptions.optionalBodies||{};
+ const ps=chart.bodies.filter(p=>PLANETS.includes(BODY_NAMES[p.body])||(options.nodes&&NODE_NAMES.includes(BODY_NAMES[p.body]))).map(mapBody);
+ ps.push(...optionalPoints(chart,options),...await optionalMinorPositions(date,options));
+ const angles=chart.angles?{ascendant:chart.angles.asc,midheaven:chart.angles.mc,...(options.dsc?{descendant:chart.angles.dsc}:{}),...(options.ic?{imumCoeli:chart.angles.ic}:{})}:null;
+ const all=[...ps,...(angles?[{name:'上升',longitude:angles.ascendant},{name:'天頂',longitude:angles.midheaven},...(angles.descendant!==undefined?[{name:'下降',longitude:angles.descendant}]:[]),...(angles.imumCoeli!==undefined?[{name:'天底',longitude:angles.imumCoeli}]:[])]:[])];
+ return {positions:ps,angles,houses:chart.houses?.cusps||null,aspects:aspects(all,aspectOptions),aspectMatrix:aspectMatrix(all,aspectOptions),patterns:detectAspectPatterns(all),yods:detectYods(all),ephemeris:chart.ephemeris?.name||'Astronomy Engine',flags:chart.flags||[],timeScale:chart.timeScale,aspectSettings:{strict:Boolean(aspectOptions.strict),includeMinor:Boolean(aspectOptions.includeMinor),optionalBodies:options}};
 }
 const PHASES={'New Moon':'新月','Waxing Crescent':'眉月','First Quarter':'上弦月','Waxing Gibbous':'盈凸月','Full Moon':'滿月','Waning Gibbous':'虧凸月','Last Quarter':'下弦月','Waning Crescent':'殘月'};
 export function moonInfo(date){const m=engineMoonPhase(date),p=positions(date).find(x=>x.name==='月亮');return {phase:PHASES[m.name]||m.name,illumination:+(m.illumination*100).toFixed(1),moonSign:p?.sign.name||'',ephemeris:m.ephemeris};}
