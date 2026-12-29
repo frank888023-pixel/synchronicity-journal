@@ -83,7 +83,59 @@ const dailyText=(moon)=>{
  const p=phases[moon.phase]||phases['殘月'];
  return {title:p.title+'・月亮位於'+(moon.moonSign||'未知星座'),sections:[['觀察',p.observe],['整理',focus[element]+' '+p.action],['提醒',p.caution]]};
 };
-function ChartWheel({chart,onSelect}){const outer=chart?.transit||chart?.positions,inner=chart?.transit?chart.natal:chart?.positions;if(!outer?.length)return null;const cx=160,cy=160,R=132,planetR=102,point=(lon,r)=>{const a=(lon-90)*Math.PI/180;return {x:cx+r*Math.cos(a),y:cy+r*Math.sin(a)}};const all=[...(chart.positions||chart.natal||[]),...(chart.angles?[{name:'上升',longitude:chart.angles.ascendant},{name:'天頂',longitude:chart.angles.midheaven},...(chart.angles.descendant!==undefined?[{name:'下降',longitude:chart.angles.descendant}]:[]),...(chart.angles.imumCoeli!==undefined?[{name:'天底',longitude:chart.angles.imumCoeli}]:[])]:[])];const byName=Object.fromEntries(all.map(p=>[p.name,p]));const signLabels=['♈','♉','♊','♋','♌','♍','♎','♏','♐','♑','♒','♓'];return <div className="wheelwrap"><svg viewBox="0 0 320 320" role="img" aria-label="本命盤星體位置與相位圖"><circle cx={cx} cy={cy} r={R} fill="#f8fbf7" stroke="#bcd8c6" strokeWidth="1.5"/><circle cx={cx} cy={cy} r="112" fill="none" stroke="#d6e5da"/><circle cx={cx} cy={cy} r="72" fill="none" stroke="#d6e5da"/>{Array.from({length:12},(_,i)=>{const p=point(i*30,R),q=point(i*30,72);return <g key={i}><line x1={p.x} y1={p.y} x2={q.x} y2={q.y} stroke="#d6e5da"/><text x={point(i*30+15,121).x} y={point(i*30+15,121).y+4} textAnchor="middle" fontSize="11" fill="#789081">{signLabels[i]}</text></g>})}{chart.houses?.map((h,i)=>{const p=point(h,72),q=point(h,112);return <line key={'h'+i} x1={p.x} y1={p.y} x2={q.x} y2={q.y} stroke="#9bb9a5" strokeWidth="1"/>})}{!chart.transit&&chart.aspects?.map((a,i)=>{const x=byName[a.a],y=byName[a.b];if(!x||!y)return null;const p=point(x.longitude,68),q=point(y.longitude,68),color=a.name==='合相'?'#c9a86a':a.name==='四分相'||a.name==='對分相'?'#c67f78':'#7899bd';return <line key={'a'+i} x1={p.x} y1={p.y} x2={q.x} y2={q.y} stroke={color} strokeWidth="1.2" opacity=".75"/>})}{chart.transit&&chart.hits?.map((a,i)=>{const x=chart.transit.find(p=>p.name===a.transit),y=chart.natal.find(p=>p.name===a.natal);if(!x||!y)return null;const p=point(x.longitude,105),q=point(y.longitude,61),color=a.name==='合相'?'#c9a86a':a.name==='四分相'||a.name==='對分相'?'#c67f78':'#7899bd';return <line key={'t'+i} x1={p.x} y1={p.y} x2={q.x} y2={q.y} stroke={color} strokeWidth="1.1" opacity=".65"/>})}{outer.map(p=>{const q=point(p.longitude,chart.transit?116:planetR);return <g key={'o'+p.name} onClick={()=>onSelect?.(p.name)} style={{cursor:'pointer'}}><circle cx={q.x} cy={q.y} r="3.5" fill="#5f8a72"/><text x={q.x} y={q.y-7} textAnchor="middle" fontSize="9" fill="#455e50">{p.name.slice(0,2)}{p.retrograde?'R':''}</text></g>})}{chart.transit&&inner.map(p=>{const q=point(p.longitude,66);return <g key={'i'+p.name} onClick={()=>onSelect?.(p.name)} style={{cursor:'pointer'}}><circle cx={q.x} cy={q.y} r="3" fill="#c9a86a"/><text x={q.x} y={q.y-6} textAnchor="middle" fontSize="8" fill="#806d48">{p.name.slice(0,2)}</text></g>})}{chart.angles&&<><text x={point(chart.angles.ascendant,143).x} y={point(chart.angles.ascendant,143).y} textAnchor="middle" fontSize="10" fontWeight="bold" fill="#456d54">ASC</text><text x={point(chart.angles.midheaven,143).x} y={point(chart.angles.midheaven,143).y} textAnchor="middle" fontSize="10" fontWeight="bold" fill="#456d54">MC</text>{chart.angles.descendant!==undefined&&<text x={point(chart.angles.descendant,143).x} y={point(chart.angles.descendant,143).y} textAnchor="middle" fontSize="10" fontWeight="bold" fill="#456d54">DSC</text>}{chart.angles.imumCoeli!==undefined&&<text x={point(chart.angles.imumCoeli,143).x} y={point(chart.angles.imumCoeli,143).y} textAnchor="middle" fontSize="10" fontWeight="bold" fill="#456d54">IC</text>}</>}</svg><small>紅色：四分／對分　藍色：三分／六分　金色：合相</small></div>}
+function ChartWheel({chart,onSelect}){
+ const transit=Boolean(chart?.transit),outer=transit?chart.transit:chart?.positions,inner=transit?chart.natal:[];
+ if(!outer?.length)return null;
+ const cx=240,cy=240,point=(lon,r)=>{const a=(lon-90)*Math.PI/180;return{x:cx+r*Math.cos(a),y:cy+r*Math.sin(a)};};
+ const glyphs={太陽:'☉',月亮:'☽',水星:'☿',金星:'♀',火星:'♂',木星:'♃',土星:'♄',天王星:'♅',海王星:'♆',冥王星:'♇',凱龍星:'⚷',北交點:'☊',南交點:'☋'};
+ const signs=['♈','♉','♊','♋','♌','♍','♎','♏','♐','♑','♒','♓'];
+ const colors=['#c8876e','#a7a66d','#83a9a2','#b58d9e'];
+ const signColor=i=>colors[i%4];
+ const aspects=transit?(chart.hits||[]):(chart.aspects||[]);
+ const base=transit?(chart.natal||[]):(chart.positions||[]);
+ const byName=Object.fromEntries(base.map(p=>[p.name,p]));
+ const angleLines=chart.angles?[
+  ['ASC',chart.angles.ascendant],['DSC',chart.angles.descendant],['MC',chart.angles.midheaven],['IC',chart.angles.imumCoeli]
+ ].filter(x=>Number.isFinite(x[1])):[];
+ const planetRows=[...outer].sort((a,b)=>a.longitude-b.longitude);
+ const lanes=[];
+ const labels=planetRows.map(p=>{
+  let lane=0;
+  while(lanes.some(x=>Math.abs((((p.longitude-x.lon)+540)%360)-180)<7.5&&x.lane===lane))lane++;
+  lanes.push({lon:p.longitude,lane});
+  return {...p,lane};
+ });
+ const colorForAspect=name=>name==='合相'?'#b58c4c':name==='四分相'||name==='對分相'?'#b96f70':'#7194ad';
+ return <div className="wheel-shell">
+  <div className="wheel-heading"><span>{transit?'TRANSIT OVERLAY':'NATAL CHART'}</span><b>{transit?'行運 × 本命':'本命星盤'}</b><small>{transit?(chart.transitDate||''):'黃道十二宮・十二宮位・主要相位'}</small></div>
+  <div className="wheelwrap">
+   <svg viewBox="0 0 480 480" role="img" aria-label={transit?'行運與本命雙層星盤':'本命星盤，包含黃道、宮位、行星與相位'} className="astro-wheel">
+    <defs>
+     <radialGradient id="wheelPaper"><stop offset="0" stopColor="#fffefa"/><stop offset="1" stopColor="#f5f8f1"/></radialGradient>
+     <linearGradient id="wheelGold" x1="0" x2="1" y1="0" y2="1"><stop stopColor="#d8c49a"/><stop offset="1" stopColor="#a98a54"/></linearGradient>
+    </defs>
+    <circle cx={cx} cy={cy} r="229" fill="url(#wheelPaper)" stroke="#c8d8c8" strokeWidth="1.3"/>
+    <circle cx={cx} cy={cy} r="220" fill="none" stroke="#d8e3d7" strokeWidth="1"/>
+    {Array.from({length:12},(_,i)=><path key={'sector'+i} d={`M ${cx} ${cy} L ${point(i*30,218).x} ${point(i*30,218).y} A 218 218 0 0 1 ${point((i+1)*30,218).x} ${point((i+1)*30,218).y} Z`} fill={signColor(i)} opacity=".055"/>)}
+    <circle cx={cx} cy={cy} r="174" fill="none" stroke="#c9d9cc" strokeWidth="1.2"/>
+    <circle cx={cx} cy={cy} r="166" fill="none" stroke="#e0e8dd" strokeWidth=".8"/>
+    <circle cx={cx} cy={cy} r="102" fill="none" stroke="#d6e2d5" strokeWidth="1"/>
+    <circle cx={cx} cy={cy} r="92" fill="none" stroke="#e4eade" strokeWidth=".8"/>
+    {Array.from({length:360},(_,i)=>{const major=i%30===0,mid=i%5===0,p=point(i,220),q=point(i,major?204:mid?211:215);return <line key={'tick'+i} x1={p.x} y1={p.y} x2={q.x} y2={q.y} stroke={major?'#8da58f':'#b9cbb9'} strokeWidth={major?1.35:.65} opacity={major?1:.7}/>;})}
+    {Array.from({length:12},(_,i)=>{const p=point(i*30+15,190);return <g key={'sign'+i}><text x={p.x} y={p.y+7} textAnchor="middle" fontSize="22" fill={signColor(i)} fontFamily="serif">{signs[i]}</text><text x={point(i*30+15,204).x} y={point(i*30+15,204).y+3} textAnchor="middle" fontSize="7" fill="#9aab9b">{i*30}°</text></g>})}
+    {chart.houses?.map((h,i)=>{const p=point(h,166),q=point(h,102),major=i===0||i===3||i===6||i===9;return <line key={'house'+i} x1={p.x} y1={p.y} x2={q.x} y2={q.y} stroke={major?'#78977e':'#b9cbbd'} strokeWidth={major?2.1:1} opacity={major?1:.85}/>;})}
+    {chart.houses?.map((h,i)=>{const next=chart.houses[(i+1)%12],span=(next-h+360)%360,mid=(h+span/2)%360,p=point(mid,146);return <text key={'houseNo'+i} x={p.x} y={p.y+3} textAnchor="middle" fontSize="10" fill="#91a496">{i+1}</text>;})}
+    {angleLines.map(([label,lon])=>{const p=point(lon,226),q=point(lon,100);return <g key={label}><line x1={p.x} y1={p.y} x2={q.x} y2={q.y} stroke="#9a8054" strokeWidth="1.5" strokeDasharray={label==='ASC'||label==='MC'?'':'3 3'} opacity=".85"/><rect x={p.x-13} y={p.y-8} width="26" height="16" rx="5" fill="#f4efe2" stroke="#d8c79f" strokeWidth=".7"/><text x={p.x} y={p.y+3} textAnchor="middle" fontSize="8" fontWeight="700" fill="#806b46">{label}</text></g>;})}
+    {aspects.map((a,i)=>{const x=transit?chart.transit.find(p=>p.name===a.transit):byName[a.a],y=transit?byName[a.natal]:byName[a.b];if(!x||!y)return null;const p=point(x.longitude,transit?88:88),q=point(y.longitude,88);return <line key={'aspect'+i} x1={p.x} y1={p.y} x2={q.x} y2={q.y} stroke={colorForAspect(a.name)} strokeWidth={Math.max(.7,1.8-(a.orb||0)*.16)} opacity={transit?.48:.55}/>;})}
+    {labels.map(p=>{const actual=point(p.longitude,transit?174:160),label=point(p.longitude+(p.lane%2===0?0:(p.lane%2?1:-1))*Math.min(p.lane*1.5,5),transit?194+p.lane*9:181+p.lane*9),glyph=glyphs[p.name]||p.name.slice(0,1);return <g key={'planet'+p.name} onClick={()=>onSelect?.(p.name)} className="wheel-planet" role="button" tabIndex="0" aria-label={p.name+' '+degree(p.longitude)}><line x1={actual.x} y1={actual.y} x2={label.x} y2={label.y+5} stroke={transit?'#b18d55':'#7c9b81'} strokeWidth=".8" opacity=".7"/><circle cx={actual.x} cy={actual.y} r="3.2" fill={transit?'#b58c4c':'#648b70'} stroke="#fffefa" strokeWidth="1"/><circle cx={label.x} cy={label.y} r="12" fill={transit?'#f6f0e4':'#edf4ec'} stroke={transit?'#d8c79f':'#c7d9c8'} strokeWidth=".8"/><text x={label.x} y={label.y+4.5} textAnchor="middle" fontSize="13" fill={transit?'#8a7043':'#52755b'}>{glyph}</text>{p.retrograde&&<text x={label.x+10} y={label.y-8} fontSize="7" fill="#a36f70">R</text>}</g>;})}
+    {transit&&inner.map(p=>{const q=point(p.longitude,118);return <g key={'natal'+p.name}><circle cx={q.x} cy={q.y} r="2.7" fill="#b58c4c"/><text x={q.x} y={q.y-6} textAnchor="middle" fontSize="9" fill="#8a7043">{glyphs[p.name]||p.name.slice(0,1)}</text></g>;})}
+    <circle cx={cx} cy={cy} r="34" fill="#fbfcf8" stroke="#d5e1d3" strokeWidth="1"/><circle cx={cx} cy={cy} r="27" fill="none" stroke="url(#wheelGold)" strokeWidth=".8"/><text x={cx} y={cy-3} textAnchor="middle" fontSize="9" letterSpacing="1.2" fill="#879a88">{transit?'TRANSIT':'NATAL'}</text><text x={cx} y={cy+11} textAnchor="middle" fontSize="8" fill="#a38b5b">✧</text>
+   </svg>
+   <div className="wheel-legend"><span><i className="legend-hard"/>緊張相位</span><span><i className="legend-soft"/>和諧相位</span><span><i className="legend-conj"/>合相</span>{transit&&<span><i className="legend-natal"/>本命星體</span>}</div>
+  </div>
+  <div className="wheel-footnote">{transit?'外圈為當日行運，內圈為本命星體；相位線連結行運與本命位置。':'外圈為黃道星座，內圈為宮位與星體；點選星體可查看下方配置。'}</div>
+ </div>;
+}
 function natalHouseOf(longitude,cusps){
  if(!cusps||cusps.length!==12)return null;
  const x=((longitude%360)+360)%360;
