@@ -4,7 +4,7 @@ import {supabase,isSupabaseConfigured} from './lib/supabase.js';
 import {localDateString,formatDate} from './lib/date.js';
 import {deck} from './data/tarot.js';
 import {drawCards,buildInterpretation} from './engines/tarot.js';
-import {moonInfo,chartData,positions,positionsWithOptional,signOf,aspectBetween,zonedDateTime} from './engines/astronomy.js';
+import {moonInfo,chartData,positionsWithOptional,signOf,aspectBetween,zonedDateTime} from './engines/astronomy.js';
 import {getAll,save,remove} from './lib/dataAdapter.js';
 import * as local from './lib/storage.js';
 import {validateBackup,downloadJSON,downloadCSV,parseBackupCSV,backupStats,dedupeBackup} from './lib/backup.js';
