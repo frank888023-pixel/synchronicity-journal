@@ -63,7 +63,7 @@ export function aspectBetween(a,b,extraOrb=0,options={}){
  const candidates=[...MAJOR_ASPECTS,...(includeMinor?OPTIONAL_ASPECTS:[])];
  let best=null;
  for(const aspect of candidates){
-  const orb=Math.abs(separation-aspect.angle),allowed=(strict?aspect.strict??aspect.orb:aspect.orb)+extraOrb;
+  const orb=Math.abs(separation-aspect.angle),allowed=aspect.kind==='minor'?aspect.orb:(strict?aspect.strict??aspect.orb:aspect.orb)+extraOrb;
   if(orb<=allowed+0.05&&(!best||orb<best.orb))best={name:aspect.name,angle:aspect.angle,orb:+orb.toFixed(2),separation:+separation.toFixed(2),kind:aspect.kind};
  }
  return best;
