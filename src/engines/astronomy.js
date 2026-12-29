@@ -1,17 +1,82 @@
 import {natalChart,positions as enginePositions,moonPhase as engineMoonPhase} from '@zodiacs/engine';
-function ensureEphemeris(){}
+
 const BODY_NAMES={Sun:'太陽',Moon:'月亮',Mercury:'水星',Venus:'金星',Mars:'火星',Jupiter:'木星',Saturn:'土星',Uranus:'天王星',Neptune:'海王星',Pluto:'冥王星','North Node':'北交點','South Node':'南交點'};
 export const SIGNS=['牡羊座','金牛座','雙子座','巨蟹座','獅子座','處女座','天秤座','天蠍座','射手座','摩羯座','水瓶座','雙魚座'];
 const SIGN_SLUGS=['aries','taurus','gemini','cancer','leo','virgo','libra','scorpio','sagittarius','capricorn','aquarius','pisces'];
 export const PLANETS=['太陽','月亮','水星','金星','火星','木星','土星','天王星','海王星','冥王星'];
+const MAJOR_ASPECTS=[
+ {name:'合相',angle:0,orb:7,strict:4,kind:'major'},
+ {name:'六分相',angle:60,orb:5,strict:2,kind:'major'},
+ {name:'四分相',angle:90,orb:6,strict:3,kind:'major'},
+ {name:'三分相',angle:120,orb:5,strict:3,kind:'major'},
+ {name:'對分相',angle:180,orb:5,strict:3,kind:'major'}
+];
+export const OPTIONAL_ASPECTS=[
+ {name:'半六分相',angle:30,orb:1.5,kind:'minor'},
+ {name:'半四分相',angle:45,orb:1.5,kind:'minor'},
+ {name:'五分相',angle:72,orb:1.5,kind:'minor'},
+ {name:'倍八分相',angle:135,orb:1.5,kind:'minor'},
+ {name:'梅花相',angle:150,orb:1.5,kind:'quincunx'}
+];
 export const norm=d=>((d%360)+360)%360;
 export function signOf(longitude){const n=norm(longitude),index=Math.floor(n/30);return {name:SIGNS[index],index,degree:n%30,slug:SIGN_SLUGS[index]};}
-export function zonedDateTime(date,time='12:00',timeZone='Asia/Taipei'){const [y,m,d]=date.split('-').map(Number),[hh,mm]=time.split(':').map(Number),target=Date.UTC(y,m-1,d,hh,mm);const dt=new Date(target);const parts=new Intl.DateTimeFormat('en-CA',{timeZone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(dt).reduce((a,p)=>(a[p.type]=p.value,a),{});const zoneAsUtc=Date.UTC(+parts.year,+parts.month-1,+parts.day,+parts.hour,+parts.minute);return new Date(target-(zoneAsUtc-target));}
-function mapBody(p){return {name:BODY_NAMES[p.body]||p.body,longitude:p.lon,latitude:p.lat,retrograde:p.retrograde,speed:p.speed,sign:signOf(p.lon)};}
-export function positions(date){ensureEphemeris();return enginePositions(date).map(mapBody).filter(p=>PLANETS.includes(p.name));}
-const ORBS=[{name:'合相',angle:0,orb:7},{name:'六分相',angle:60,orb:5},{name:'四分相',angle:90,orb:6},{name:'三分相',angle:120,orb:5},{name:'對分相',angle:180,orb:5}];
-export function aspectBetween(a,b,extraOrb=0){const raw=Math.abs(norm(a)-norm(b)),sep=Math.min(raw,360-raw);let best=null;for(const x of ORBS){const orb=Math.abs(sep-x.angle);if(orb<=x.orb+extraOrb&&(!best||orb<best.orb))best={name:x.name,angle:x.angle,orb:+orb.toFixed(2),separation:+sep.toFixed(2)};}return best;}
-export function aspects(items){const out=[];for(let i=0;i<items.length;i++)for(let j=i+1;j<items.length;j++){const bonus=(items[i].name==='太陽'||items[i].name==='月亮'||items[j].name==='太陽'||items[j].name==='月亮')?1.5:0;const hit=aspectBetween(items[i].longitude,items[j].longitude,bonus);if(hit)out.push({a:items[i].name,b:items[j].name,...hit});}return out;}
-export function chartData(date,latitude,longitude,houseSystem='placidus',timeKnown=true){ensureEphemeris();const chart=natalChart({utc:date,latitude:latitude===null||latitude===undefined||latitude===''?undefined:Number(latitude),longitude:longitude===null||longitude===undefined||longitude===''?undefined:Number(longitude),houseSystem,timeKnown});const ps=chart.bodies.filter(p=>PLANETS.includes(BODY_NAMES[p.body])).map(mapBody);const angles=chart.angles?{ascendant:chart.angles.asc,midheaven:chart.angles.mc}:null;const all=[...ps,...(angles?[{name:'上升',longitude:angles.ascendant},{name:'天頂',longitude:angles.midheaven}]:[])];return {positions:ps,angles,houses:chart.houses?.cusps||null,aspects:aspects(all),ephemeris:chart.ephemeris?.name||'astronomy-engine',flags:chart.flags||[],timeScale:chart.timeScale};}
+export function zonedDateTime(date,time='12:00',timeZone='Asia/Taipei'){
+ const [y,m,d]=date.split('-').map(Number),[hh,mm]=time.split(':').map(Number),target=Date.UTC(y,m-1,d,hh,mm);
+ const parts=new Intl.DateTimeFormat('en-CA',{timeZone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(target)).reduce((a,p)=>(a[p.type]=p.value,a),{});
+ const zoneAsUtc=Date.UTC(+parts.year,+parts.month-1,+parts.day,+parts.hour,+parts.minute);
+ return new Date(target-(zoneAsUtc-target));
+}
+function mapBody(p){return {name:BODY_NAMES[p.body]||p.body,longitude:norm(p.lon),latitude:p.lat,retrograde:Boolean(p.retrograde),speed:p.speed,sign:signOf(p.lon)};}
+export function positions(date){return enginePositions(date).map(mapBody).filter(p=>PLANETS.includes(p.name));}
+function angularDistance(a,b){const raw=Math.abs(norm(a)-norm(b));return Math.min(raw,360-raw);}
+export function aspectBetween(a,b,extraOrb=0,options={}){
+ const separation=angularDistance(a,b),strict=Boolean(options.strict),includeMinor=Boolean(options.includeMinor);
+ const candidates=[...MAJOR_ASPECTS,...(includeMinor?OPTIONAL_ASPECTS:[])];
+ let best=null;
+ for(const aspect of candidates){
+  const orb=Math.abs(separation-aspect.angle),allowed=(strict?aspect.strict??aspect.orb:aspect.orb)+extraOrb;
+  if(orb<=allowed+0.05&&(!best||orb<best.orb))best={name:aspect.name,angle:aspect.angle,orb:+orb.toFixed(2),separation:+separation.toFixed(2),kind:aspect.kind};
+ }
+ return best;
+}
+export function aspects(items,options={}){
+ const out=[];
+ for(let i=0;i<items.length;i++)for(let j=i+1;j<items.length;j++){
+  const bonus=(items[i].name==='太陽'||items[i].name==='月亮'||items[j].name==='太陽'||items[j].name==='月亮')?1.5:0;
+  const hit=aspectBetween(items[i].longitude,items[j].longitude,bonus,options);
+  if(hit)out.push({a:items[i].name,b:items[j].name,...hit});
+ }
+ return out.sort((a,b)=>a.orb-b.orb);
+}
+function detectYods(items){
+ const quincunxes=[];
+ for(let i=0;i<items.length;i++)for(let j=i+1;j<items.length;j++){
+  const hit=aspectBetween(items[i].longitude,items[j].longitude,0,{includeMinor:true});
+  if(hit?.angle===150)quincunxes.push([items[i],items[j]]);
+ }
+ const yods=[];
+ for(let apex=0;apex<items.length;apex++)for(let i=0;i<items.length;i++)for(let j=i+1;j<items.length;j++){
+  if(i===apex||j===apex)continue;
+  const a=aspectBetween(items[apex].longitude,items[i].longitude,0,{includeMinor:true});
+  const b=aspectBetween(items[apex].longitude,items[j].longitude,0,{includeMinor:true});
+  const base=aspectBetween(items[i].longitude,items[j].longitude,0);
+  if(a?.angle===150&&b?.angle===150&&base?.angle===60){
+   const key=[items[apex].name,items[i].name,items[j].name].sort().join('|');
+   if(!yods.some(x=>x.key===key))yods.push({key,apex:items[apex].name,base:[items[i].name,items[j].name],quincunxOrbs:[a.orb,b.orb],baseOrb:base.orb});
+  }
+ }
+ return yods;
+}
+export function aspectMatrix(items,options={}){
+ const names=items.map(x=>x.name);
+ return {names,rows:items.map(a=>({name:a.name,cells:items.map(b=>a.name===b.name?null:aspectBetween(a.longitude,b.longitude,((a.name==='太陽'||a.name==='月亮'||b.name==='太陽'||b.name==='月亮')?1.5:0),options))}))};
+}
+export function chartData(date,latitude,longitude,houseSystem='placidus',timeKnown=true,aspectOptions={}){
+ const chart=natalChart({utc:date,latitude:latitude===null||latitude===undefined||latitude===''?undefined:Number(latitude),longitude:longitude===null||longitude===undefined||longitude===''?undefined:Number(longitude),houseSystem,timeKnown});
+ const ps=chart.bodies.filter(p=>PLANETS.includes(BODY_NAMES[p.body])).map(mapBody);
+ const angles=chart.angles?{ascendant:chart.angles.asc,midheaven:chart.angles.mc}:null;
+ const all=[...ps,...(angles?[{name:'上升',longitude:angles.ascendant},{name:'天頂',longitude:angles.midheaven}]:[])];
+ return {positions:ps,angles,houses:chart.houses?.cusps||null,aspects:aspects(all,aspectOptions),aspectMatrix:aspectMatrix(all,aspectOptions),yods:detectYods(all),ephemeris:chart.ephemeris?.name||'Astronomy Engine',flags:chart.flags||[],timeScale:chart.timeScale,aspectSettings:{strict:Boolean(aspectOptions.strict),includeMinor:Boolean(aspectOptions.includeMinor)}};
+}
 const PHASES={'New Moon':'新月','Waxing Crescent':'眉月','First Quarter':'上弦月','Waxing Gibbous':'盈凸月','Full Moon':'滿月','Waning Gibbous':'虧凸月','Last Quarter':'下弦月','Waning Crescent':'殘月'};
-export function moonInfo(date){ensureEphemeris();const m=engineMoonPhase(date),p=positions(date).find(x=>x.name==='月亮');return {phase:PHASES[m.name]||m.name,illumination:+(m.illumination*100).toFixed(1),moonSign:p?.sign.name||'',ephemeris:m.ephemeris};}
+export function moonInfo(date){const m=engineMoonPhase(date),p=positions(date).find(x=>x.name==='月亮');return {phase:PHASES[m.name]||m.name,illumination:+(m.illumination*100).toFixed(1),moonSign:p?.sign.name||'',ephemeris:m.ephemeris};}
