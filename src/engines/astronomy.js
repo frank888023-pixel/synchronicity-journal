@@ -67,6 +67,26 @@ function detectYods(items){
  }
  return yods;
 }
+export function detectAspectPatterns(items){
+ const hit=(a,b,angle)=>{const found=aspectBetween(a.longitude,b.longitude);return found?.angle===angle;};
+ const patterns=[];
+ for(let i=0;i<items.length;i++)for(let j=i+1;j<items.length;j++)for(let k=j+1;k<items.length;k++){
+  const a=items[i],b=items[j],c=items[k];
+  if(hit(a,b,120)&&hit(b,c,120)&&hit(c,a,120))patterns.push({type:'grand-trine',name:'大三角',members:[a.name,b.name,c.name],description:'三個星體之間形成三組三分相，相關功能較容易形成穩定流動。'});
+  const triples=[[a,b,c],[a,c,b],[b,c,a]];
+  for(const [x,y,apex] of triples)if(hit(x,y,180)&&hit(x,apex,90)&&hit(y,apex,90))patterns.push({type:'t-square',name:'T 三角',members:[x.name,y.name,apex.name],apex:apex.name,description:'兩端對分並共同與頂點形成四分相，壓力集中在頂點所代表的議題。'});
+ }
+ for(let a=0;a<items.length;a++)for(let b=a+1;b<items.length;b++)for(let c=b+1;c<items.length;c++)for(let d=c+1;d<items.length;d++){
+  const q=[items[a],items[b],items[c],items[d]],oppositions=[];
+  for(let i=0;i<4;i++)for(let j=i+1;j<4;j++)if(hit(q[i],q[j],180))oppositions.push([i,j]);
+  if(oppositions.length===2&&oppositions[0].every(x=>!oppositions[1].includes(x))){
+   const squarePairs=[];for(let i=0;i<4;i++)for(let j=i+1;j<4;j++)if(hit(q[i],q[j],90))squarePairs.push([i,j]);
+   if(squarePairs.length===4)patterns.push({type:'grand-cross',name:'大十字',members:q.map(x=>x.name),description:'四個星體形成兩組對分與四組四分相，顯示多個領域需要持續協調。'});
+  }
+ }
+ const unique=new Map();for(const p of patterns){const key=p.type+'|'+p.members.slice().sort().join('|');if(!unique.has(key))unique.set(key,p);}
+ return [...unique.values()];
+}
 export function aspectMatrix(items,options={}){
  const names=items.map(x=>x.name);
  return {names,rows:items.map(a=>({name:a.name,cells:items.map(b=>a.name===b.name?null:aspectBetween(a.longitude,b.longitude,((a.name==='太陽'||a.name==='月亮'||b.name==='太陽'||b.name==='月亮')?1.5:0),options))}))};
@@ -76,7 +96,7 @@ export function chartData(date,latitude,longitude,houseSystem='placidus',timeKno
  const ps=chart.bodies.filter(p=>PLANETS.includes(BODY_NAMES[p.body])).map(mapBody);
  const angles=chart.angles?{ascendant:chart.angles.asc,midheaven:chart.angles.mc}:null;
  const all=[...ps,...(angles?[{name:'上升',longitude:angles.ascendant},{name:'天頂',longitude:angles.midheaven}]:[])];
- return {positions:ps,angles,houses:chart.houses?.cusps||null,aspects:aspects(all,aspectOptions),aspectMatrix:aspectMatrix(all,aspectOptions),yods:detectYods(all),ephemeris:chart.ephemeris?.name||'Astronomy Engine',flags:chart.flags||[],timeScale:chart.timeScale,aspectSettings:{strict:Boolean(aspectOptions.strict),includeMinor:Boolean(aspectOptions.includeMinor)}};
+ return {positions:ps,angles,houses:chart.houses?.cusps||null,aspects:aspects(all,aspectOptions),aspectMatrix:aspectMatrix(all,aspectOptions),patterns:detectAspectPatterns(all),yods:detectYods(all),ephemeris:chart.ephemeris?.name||'Astronomy Engine',flags:chart.flags||[],timeScale:chart.timeScale,aspectSettings:{strict:Boolean(aspectOptions.strict),includeMinor:Boolean(aspectOptions.includeMinor)}};
 }
 const PHASES={'New Moon':'新月','Waxing Crescent':'眉月','First Quarter':'上弦月','Waxing Gibbous':'盈凸月','Full Moon':'滿月','Waning Gibbous':'虧凸月','Last Quarter':'下弦月','Waning Crescent':'殘月'};
 export function moonInfo(date){const m=engineMoonPhase(date),p=positions(date).find(x=>x.name==='月亮');return {phase:PHASES[m.name]||m.name,illumination:+(m.illumination*100).toFixed(1),moonSign:p?.sign.name||'',ephemeris:m.ephemeris};}
