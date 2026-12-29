@@ -22,6 +22,41 @@ const aspectHint=n=>n==='合相'?'兩股力量集中，主題容易被放大。'
 const degree=d=>{const n=((d%360)+360)%360;return Math.floor(n%30)+'°'+String(Math.floor((n%1)*60)).padStart(2,'0')+'′';};
 const dailyText=(moon)=>({title:moon.phase+'的節奏',sections:[['觀察','今天可以先留意自己正在累積的感受與反應，不必急著替每件事下結論。'],['整理','把最重要的一件事拆成可完成的小步驟，讓注意力回到眼前。'],['提醒','如果遇到不確定的情況，先確認資訊，再決定要投入多少心力。']]});
 function ChartWheel({chart}){const outer=chart?.transit||chart?.positions,inner=chart?.transit?chart.natal:chart?.positions;if(!outer?.length)return null;const cx=160,cy=160,R=132,planetR=102,point=(lon,r)=>{const a=(lon-90)*Math.PI/180;return {x:cx+r*Math.cos(a),y:cy+r*Math.sin(a)}};const all=[...(chart.positions||chart.natal||[]),...(chart.angles?[{name:'上升',longitude:chart.angles.ascendant},{name:'天頂',longitude:chart.angles.midheaven}]:[])];const byName=Object.fromEntries(all.map(p=>[p.name,p]));const signLabels=['♈','♉','♊','♋','♌','♍','♎','♏','♐','♑','♒','♓'];return <div className="wheelwrap"><svg viewBox="0 0 320 320" role="img" aria-label="本命盤星體位置與相位圖"><circle cx={cx} cy={cy} r={R} fill="#f8fbf7" stroke="#bcd8c6" strokeWidth="1.5"/><circle cx={cx} cy={cy} r="112" fill="none" stroke="#d6e5da"/><circle cx={cx} cy={cy} r="72" fill="none" stroke="#d6e5da"/>{Array.from({length:12},(_,i)=>{const p=point(i*30,R),q=point(i*30,72);return <g key={i}><line x1={p.x} y1={p.y} x2={q.x} y2={q.y} stroke="#d6e5da"/><text x={point(i*30+15,121).x} y={point(i*30+15,121).y+4} textAnchor="middle" fontSize="11" fill="#789081">{signLabels[i]}</text></g>})}{chart.houses?.map((h,i)=>{const p=point(h,72),q=point(h,112);return <line key={'h'+i} x1={p.x} y1={p.y} x2={q.x} y2={q.y} stroke="#9bb9a5" strokeWidth="1"/>})}{!chart.transit&&chart.aspects?.map((a,i)=>{const x=byName[a.a],y=byName[a.b];if(!x||!y)return null;const p=point(x.longitude,68),q=point(y.longitude,68),color=a.name==='合相'?'#c9a86a':a.name==='四分相'||a.name==='對分相'?'#c67f78':'#7899bd';return <line key={'a'+i} x1={p.x} y1={p.y} x2={q.x} y2={q.y} stroke={color} strokeWidth="1.2" opacity=".75"/>})}{chart.transit&&chart.hits?.map((a,i)=>{const x=chart.transit.find(p=>p.name===a.transit),y=chart.natal.find(p=>p.name===a.natal);if(!x||!y)return null;const p=point(x.longitude,105),q=point(y.longitude,61),color=a.name==='合相'?'#c9a86a':a.name==='四分相'||a.name==='對分相'?'#c67f78':'#7899bd';return <line key={'t'+i} x1={p.x} y1={p.y} x2={q.x} y2={q.y} stroke={color} strokeWidth="1.1" opacity=".65"/>})}{outer.map(p=>{const q=point(p.longitude,chart.transit?116:planetR);return <g key={'o'+p.name}><circle cx={q.x} cy={q.y} r="3.5" fill="#5f8a72"/><text x={q.x} y={q.y-7} textAnchor="middle" fontSize="9" fill="#455e50">{p.name.slice(0,2)}{p.retrograde?'R':''}</text></g>})}{chart.transit&&inner.map(p=>{const q=point(p.longitude,66);return <g key={'i'+p.name}><circle cx={q.x} cy={q.y} r="3" fill="#c9a86a"/><text x={q.x} y={q.y-6} textAnchor="middle" fontSize="8" fill="#806d48">{p.name.slice(0,2)}</text></g>})}{chart.angles&&<><text x={point(chart.angles.ascendant,143).x} y={point(chart.angles.ascendant,143).y} textAnchor="middle" fontSize="10" fontWeight="bold" fill="#456d54">ASC</text><text x={point(chart.angles.midheaven,143).x} y={point(chart.angles.midheaven,143).y} textAnchor="middle" fontSize="10" fontWeight="bold" fill="#456d54">MC</text></>}</svg><small>紅色：四分／對分　藍色：三分／六分　金色：合相</small></div>}
+function natalHouseOf(longitude,cusps){
+ if(!cusps||cusps.length!==12)return null;
+ const x=((longitude%360)+360)%360;
+ for(let i=0;i<12;i++){
+  const start=((cusps[i]%360)+360)%360,end=((cusps[(i+1)%12]%360)+360)%360;
+  const span=(end-start+360)%360,offset=(x-start+360)%360;
+  if(offset<span||Math.abs(offset-span)<0.0001)return i+1;
+ }
+ return null;
+}
+function inferOptionTheme(title,option){
+ const value=(title+' '+option).toLowerCase();
+ if(/感情|伴侶|關係|交往|結婚|分手|合作/.test(value))return {label:'關係與合作',houses:[5,7,8,11],planets:['月亮','金星','火星','土星','水星']};
+ if(/工作|職涯|求職|轉職|升遷|創業|職位|公司|研究|學業|考試/.test(value))return {label:'工作與發展',houses:[2,6,9,10],planets:['太陽','水星','火星','木星','土星']};
+ if(/金錢|財務|投資|收入|薪資|買|賣|預算/.test(value))return {label:'金錢與資源',houses:[2,8],planets:['金星','木星','土星','水星']};
+ if(/搬家|居住|房屋|家庭|出國|旅行|移居/.test(value))return {label:'居住與移動',houses:[3,4,9,12],planets:['月亮','水星','木星','天王星']};
+ if(/健康|休息|運動|治療|生活/.test(value))return {label:'身心與日常',houses:[1,6,12],planets:['太陽','月亮','火星','土星']};
+ return {label:'整體發展',houses:[1,2,4,6,7,9,10],planets:['太陽','月亮','水星','金星','火星','木星','土星']};
+}
+const transitPlanetWeight={木星:1.25,金星:1.15,太陽:1.0,水星:.85,月亮:.75,火星:.85,土星:.9,天王星:.75,海王星:.65,冥王星:.75};
+function aspectPolarity(name,planet){
+ if(name==='三分相')return 1;
+ if(name==='六分相')return .8;
+ if(name==='合相')return ['木星','金星','太陽'].includes(planet)?.75:-.25;
+ if(name==='四分相')return -1;
+ if(name==='對分相')return -.85;
+ return 0;
+}
+function optionSignalText(option){
+ const support=option.supportive[0],friction=option.friction[0];
+ const supportText=support?support.transit+'與本命'+support.natal+'形成'+support.aspect+'，可作為推進與協調的參考。':'目前沒有特別突出的順勢相位。';
+ const frictionText=friction?friction.transit+'與本命'+friction.natal+'形成'+friction.aspect+'，宜預留調整空間。':'目前沒有特別集中的緊張相位。';
+ const strategy=support?'把重要溝通、提案或啟動安排在訊號較順的日期附近。':friction?'先釐清成本、責任與備案，避免在壓力最高時倉促承諾。':'以現實條件與可逆性作為主要判準，行運訊號暫不突出。';
+ return {note:option.score>0.6?'整體支持訊號略多。':option.score<-.6?'需要處理的摩擦訊號略多。':'支持與摩擦訊號接近，尚無明顯優勢。',fit:supportText,friction:frictionText,strategy,timing:option.bestDates};
+}
 export default function App(){
  const [session,setSession]=useState(null),[ready,setReady]=useState(false),[mode,setMode]=useState('guest'),[page,setPage]=useState('diary'),[date,setDate]=useState(localDateString()),[month,setMonth]=useState(localDateString().slice(0,7));
  const [diaries,setDiaries]=useState([]),[diary,setDiary]=useState(emptyDiary(localDateString())),[readings,setReadings]=useState([]),[people,setPeople]=useState([]),[settings,setSettings]=useState([]),[feedback,setFeedback]=useState([]),[savedNatal,setSavedNatal]=useState([]),[savedTransits,setSavedTransits]=useState([]),[savedDecisions,setSavedDecisions]=useState([]),[moon,setMoon]=useState({phase:'月相計算中',moonSign:'',illumination:0});
@@ -64,7 +99,62 @@ export default function App(){
  async function deletePerson(p){if(!confirm('刪除人物「'+p.display_name+'」及其占星分析紀錄？'))return;try{await remove('people',p.id,{mode,user});setPeople(old=>old.filter(x=>x.id!==p.id));if(personId===p.id)setPersonId('');setMessage('人物已刪除');}catch(e){setMessage(e.message)}}
  async function calculateNatal(){if(!selectedPerson?.birth_date||(!selectedPerson.birth_time_uncertain&&(selectedPerson.latitude==null||selectedPerson.longitude==null))){setMessage('請先補齊出生日期、出生地緯度與經度；若出生時間不確定，可先略過宮位計算。');return;}setBusy(true);try{const dt=zonedDateTime(selectedPerson.birth_date,selectedPerson.birth_time||'12:00',selectedPerson.timezone||'Asia/Taipei');const c=await chartData(dt,selectedPerson.birth_time_uncertain?null:Number(selectedPerson.latitude),selectedPerson.birth_time_uncertain?null:Number(selectedPerson.longitude),selectedPerson.house_system||'placidus',!selectedPerson.birth_time_uncertain,{strict:strictAspects,includeMinor:minorAspects});const result={...c,computedAt:new Date().toISOString(),precision:'採用 '+c.ephemeris+' 星曆；本命盤宮位系統：'+(selectedPerson.house_system||'placidus')+'。'+(c.flags?.length?'計算標記：'+c.flags.join('、'):'')+(selectedPerson.birth_time_uncertain?'；出生時間不確定，已略過上升、天頂及宮位。':'')};setChart(result);const record={id:uuid(),person_id:selectedPerson.id,payload:result,created_at:new Date().toISOString()};await save('natal_interpretations',record,{mode,user});const all=await getAll('natal_interpretations',{mode,user});const own=all.filter(x=>x.person_id===selectedPerson.id).sort((a,b)=>(b.created_at||'').localeCompare(a.created_at||''));for(const stale of own.slice(3))await remove('natal_interpretations',stale.id,{mode,user});setSavedNatal(all.filter(x=>!own.slice(3).some(y=>y.id===x.id)).concat(record));if(selectedPerson.birth_time_uncertain)setMessage('出生時間不確定，已略過上升、天頂與宮位。');}catch(e){setMessage('本命盤計算失敗：'+e.message)}finally{setBusy(false)}}
  async function calculateTransit(){if(!selectedPerson?.birth_date){setMessage('請先建立人物並填寫出生日期');return;}setBusy(true);try{const natalInstant=zonedDateTime(selectedPerson.birth_date,selectedPerson.birth_time||'12:00',selectedPerson.timezone||'Asia/Taipei');const natalChart=(!selectedPerson.birth_time_uncertain&&selectedPerson.latitude!=null&&selectedPerson.longitude!=null)?await chartData(natalInstant,Number(selectedPerson.latitude),Number(selectedPerson.longitude),selectedPerson.house_system||'placidus',true):{positions:positions(natalInstant),houses:null,angles:null};const natal=natalChart.positions,transit=await positions(zonedDateTime(transitDate,'12:00','Asia/Taipei'));const hits=[];for(const t of transit)for(const n of natal){const bonus=(t.name==='太陽'||t.name==='月亮'||n.name==='太陽'||n.name==='月亮')?1.5:0;const a=aspectBetween(t.longitude,n.longitude,bonus,{strict:strictAspects,includeMinor:minorAspects});if(a)hits.push({transit:t.name,natal:n.name,aspect:a.name,...a});}hits.sort((a,b)=>a.orb-b.orb);const result={transit,natal,hits,transitDate,houses:natalChart.houses,angles:natalChart.angles,computedAt:new Date().toISOString()};setChart(result);const record={id:uuid(),person_id:selectedPerson.id,analysis_date:transitDate,payload:result,created_at:new Date().toISOString()};await save('transit_analyses',record,{mode,user});const all=await getAll('transit_analyses',{mode,user});const own=all.filter(x=>x.person_id===selectedPerson.id).sort((a,b)=>(b.created_at||'').localeCompare(a.created_at||''));for(const stale of own.slice(3))await remove('transit_analyses',stale.id,{mode,user});setSavedTransits(all.filter(x=>!own.slice(3).some(y=>y.id===x.id)).concat(record));}catch(e){setMessage('行運計算失敗：'+e.message)}finally{setBusy(false)}}
- async function calculateDecision(){if(!selectedPerson?.birth_date||decisionOptions.filter(x=>x.trim()).length<2){setMessage('請先選擇人物，並至少填寫兩個選項');return;}const start=new Date(decisionStart+'T12:00:00Z'),end=new Date(decisionEnd+'T12:00:00Z');if(end<start||((end-start)/86400000)>730){setMessage('日期區間需在兩年以內，且結束日不可早於開始日');return;}setBusy(true);try{const natal=await positions(zonedDateTime(selectedPerson.birth_date,selectedPerson.birth_time||'12:00',selectedPerson.timezone||'Asia/Taipei'));const rows=[];for(let d=new Date(start);d<=end;d.setUTCDate(d.getUTCDate()+7)){const tp=await positions(zonedDateTime(localDateString(d),'12:00','Asia/Taipei'));for(const t of tp)for(const n of natal){const hit=aspectBetween(t.longitude,n.longitude);if(hit&&hit.orb<2.5)rows.push({date:localDateString(d),transit:t.name,natal:n.name,aspect:hit.name,orb:hit.orb});}}const result={title:decisionTitle||'抉擇分析',options:decisionOptions.filter(x=>x.trim()).map(x=>({name:x,note:'行運只能提示可能的時間氛圍，無法判定哪個選項必然較好。請結合成本、資源、風險與長期目標評估。'})),turningPoints:rows.slice(0,12)};setDecisionResult(result);const record={id:uuid(),person_id:selectedPerson.id,title:result.title,start_date:decisionStart,end_date:decisionEnd,options:result.options,payload:result,created_at:new Date().toISOString()};await save('decision_advices',record,{mode,user});const all=await getAll('decision_advices',{mode,user});const own=all.filter(x=>x.person_id===selectedPerson.id).sort((a,b)=>(b.created_at||'').localeCompare(a.created_at||''));for(const stale of own.slice(3))await remove('decision_advices',stale.id,{mode,user});setSavedDecisions(all.filter(x=>!own.slice(3).some(y=>y.id===x.id)).concat(record));}catch(e){setMessage('抉擇分析失敗：'+e.message)}finally{setBusy(false)}}
+ async function calculateDecision(){
+  const options=decisionOptions.filter(x=>x.trim());
+  if(!selectedPerson?.birth_date||options.length<2){setMessage('請先選擇人物，並至少填寫兩個選項');return;}
+  const start=new Date(decisionStart+'T12:00:00Z'),end=new Date(decisionEnd+'T12:00:00Z');
+  if(end<start||((end-start)/86400000)>730){setMessage('日期區間需在兩年以內，且結束日不可早於開始日');return;}
+  setBusy(true);
+  try{
+   const natalInstant=zonedDateTime(selectedPerson.birth_date,selectedPerson.birth_time||'12:00',selectedPerson.timezone||'Asia/Taipei');
+   const natalChart=(!selectedPerson.birth_time_uncertain&&selectedPerson.latitude!=null&&selectedPerson.longitude!=null)
+    ?await chartData(natalInstant,Number(selectedPerson.latitude),Number(selectedPerson.longitude),selectedPerson.house_system||'placidus',true)
+    :{positions:await positions(natalInstant),houses:null};
+   const profiles=options.map(name=>({name,theme:inferOptionTheme(decisionTitle,name),score:0,supportive:[],friction:[],dailyScores:[]}));
+   const eventMap=new Map();
+   for(let cursor=new Date(start);cursor<=end;cursor.setUTCDate(cursor.getUTCDate()+1)){
+    const day=cursor.toISOString().slice(0,10),tp=await positions(zonedDateTime(day,'12:00','Asia/Taipei'));
+    const dayEvents=[];
+    for(const t of tp)for(const n of natalChart.positions){
+     const bonus=(t.name==='太陽'||t.name==='月亮'||n.name==='太陽'||n.name==='月亮')?1.5:0;
+     const hit=aspectBetween(t.longitude,n.longitude,bonus,{strict:strictAspects});
+     if(!hit||hit.orb>2.5)continue;
+     const house=natalHouseOf(n.longitude,natalChart.houses);
+     const event={date:day,transit:t.name,natal:n.name,aspect:hit.name,orb:hit.orb,house};
+     dayEvents.push(event);
+     const key=[t.name,n.name,hit.name].join('|'),old=eventMap.get(key);
+     if(!old||hit.orb<old.orb)eventMap.set(key,event);
+    }
+    for(const option of profiles){
+     let dayScore=0;
+     for(const event of dayEvents){
+      const planetFactor=option.theme.planets.includes(event.transit)?1.2:.65;
+      const houseFactor=event.house==null?1:(option.theme.houses.includes(event.house)?1.3:.55);
+      const closeness=Math.max(0,1-event.orb/2.5);
+      dayScore+=aspectPolarity(event.aspect,event.transit)*(transitPlanetWeight[event.transit]||.7)*planetFactor*houseFactor*closeness;
+     }
+     option.dailyScores.push({date:day,score:dayScore});
+    }
+   }
+   const turningPoints=[...eventMap.values()].sort((a,b)=>a.orb-b.orb).slice(0,20);
+   const enriched=profiles.map(option=>{
+    option.score=option.dailyScores.reduce((sum,x)=>sum+x.score,0)/Math.max(option.dailyScores.length,1);
+    const best=option.dailyScores.filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,3);
+    const worst=option.dailyScores.filter(x=>x.score<0).sort((a,b)=>a.score-b.score).slice(0,3);
+    option.bestDates=best.map(x=>x.date);option.roughDates=worst.map(x=>x.date);
+    option.supportive=turningPoints.filter(x=>aspectPolarity(x.aspect,x.transit)>0).slice(0,3);
+    option.friction=turningPoints.filter(x=>aspectPolarity(x.aspect,x.transit)<0).slice(0,3);
+    return {...option,...optionSignalText(option),themeLabel:option.theme.label,score:Number(option.score.toFixed(3))};
+   });
+   const result={title:decisionTitle||'抉擇分析',start_date:decisionStart,end_date:decisionEnd,scan:'每日正午行運快照',options:enriched,turningPoints};
+   setDecisionResult(result);
+   const record={id:uuid(),person_id:selectedPerson.id,title:result.title,start_date:decisionStart,end_date:decisionEnd,options:enriched,payload:result,created_at:new Date().toISOString()};
+   await save('decision_advices',record,{mode,user});
+   const all=await getAll('decision_advices',{mode,user}),own=all.filter(x=>x.person_id===selectedPerson.id).sort((a,b)=>(b.created_at||'').localeCompare(a.created_at||''));
+   for(const stale of own.slice(3))await remove('decision_advices',stale.id,{mode,user});
+   setSavedDecisions(all.filter(x=>!own.slice(3).some(y=>y.id===x.id)).concat(record));
+  }catch(e){setMessage('抉擇分析失敗：'+e.message)}finally{setBusy(false)}
+ }
  async function sendFeedback(e){e.preventDefault();if(!feedbackContent.trim()){setMessage('請填寫回饋內容');return;}const key='sj-feedback-'+(user?.id||'guest'),times=JSON.parse(localStorage.getItem(key)||'[]').filter(t=>Date.now()-t<3600000);if(times.length>=5){setMessage('每小時最多送出 5 則回饋，請稍後再試');return;}try{const deviceKey=localStorage.getItem('sj-device-key')||uuid();localStorage.setItem('sj-device-key',deviceKey);const {error}=await supabase.from('feedback').insert({user_id:user?.id||null,category:feedbackCategory,content:feedbackContent.trim(),contact:feedbackContact||null,page_context:includeFeedbackMeta?page:null,app_version:includeFeedbackMeta?'1.1.0':null,user_agent:includeFeedbackMeta?navigator.userAgent:null,device_key:deviceKey});if(error)throw error;localStorage.setItem(key,JSON.stringify([...times,Date.now()]));setFeedbackContent('');setMessage('感謝回饋，已成功送出。');}catch(e){setMessage('送出失敗：'+e.message)}}
  async function loadAdmin(){if(!admin)return;const q=supabase.from('feedback').select('*').order('created_at',{ascending:false});const {data,error}=await q;if(error){setMessage(error.message);return;}setAdminRows(data||[]);}
  async function updateFeedbackStatus(row,status){const {error}=await supabase.from('feedback').update({status}).eq('id',row.id);if(error){setMessage(error.message);return;}setAdminRows(old=>old.map(x=>x.id===row.id?{...x,status}:x));}
