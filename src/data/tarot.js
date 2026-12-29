@@ -96,7 +96,10 @@ const pipCorrespondence={
  Pentacles:['','木星在摩羯座','火星在摩羯座','太陽在摩羯座','水星在金牛座','月亮在金牛座','土星在金牛座','太陽在處女座','金星在處女座','水星在處女座']
 };
 const courtElements={10:'土',11:'火',12:'水',13:'風'};
+const majorImageFiles=['00_Fool.jpg','01_Magician.jpg','02_High_Priestess.jpg','03_Empress.jpg','04_Emperor.jpg','05_Hierophant.jpg','06_Lovers.jpg','07_Chariot.jpg','08_Strength.jpg','09_Hermit.jpg','10_Wheel_of_Fortune.jpg','11_Justice.jpg','12_Hanged_Man.jpg','13_Death.jpg','14_Temperance.jpg','15_Devil.jpg','16_Tower.jpg','17_Star.jpg','18_Moon.jpg','19_Sun.jpg','20_Judgement.jpg','21_World.jpg'];
+const imageFileForSuit={Wands:'Wands',Cups:'Cups',Swords:'Swords',Pentacles:'Pents'};
+const cardImage=file=>'https://raw.githubusercontent.com/mixvlad/TarotCards/main/tarot/rider-waite/720px/'+file;
 export const deck=[
- ...majors.map((m,i)=>({id:'major-'+i,name:m[0],english:m[1],correspondence:m[2],suit:'major',element:'靈性',meanings:{upright:m[3],reversed:m[4]},reminder:m[5],keywords:m[3]})),
- ...suits.flatMap(s=>s.rows.map((r,i)=>({id:s.en.toLowerCase()+'-'+(i+1),name:s.zh+ranks[i],english:ranks[i]+' of '+s.en,suit:s.en,element:s.element,correspondence:i<10?(i===0?s.element+'之根':pipCorrespondence[s.en][i]):s.element+'之'+courtElements[i],meanings:{upright:r[0],reversed:r[1]},reminder:r[2],keywords:r[0]})))
+ ...majors.map((m,i)=>({id:'major-'+i,name:m[0],english:m[1],correspondence:m[2],imageUrl:cardImage(majorImageFiles[i]),suit:'major',element:'靈性',meanings:{upright:m[3],reversed:m[4]},reminder:m[5],keywords:m[3]})),
+ ...suits.flatMap(s=>s.rows.map((r,i)=>({id:s.en.toLowerCase()+'-'+(i+1),name:s.zh+ranks[i],english:ranks[i]+' of '+s.en,suit:s.en,element:s.element,correspondence:i<10?(i===0?s.element+'之根':pipCorrespondence[s.en][i]):s.element+'之'+courtElements[i],imageUrl:cardImage(imageFileForSuit[s.en]+String(i+1).padStart(2,'0')+'.jpg'),meanings:{upright:r[0],reversed:r[1]},reminder:r[2],keywords:r[0]})))
 ];
