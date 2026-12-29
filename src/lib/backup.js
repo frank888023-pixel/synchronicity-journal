@@ -8,8 +8,8 @@ export function validateBackup(data){
 export function backupStats(incoming,current){
  const perStore={};let incomingCount=0,updateCount=0,newCount=0;
  for(const store of STORES){
-  const rows=incoming?.[store]||[],existing=current?.[store]||[],ids=new Set(existing.map(x=>x.id).filter(Boolean)),dates=new Set(existing.map(x=>x.diary_date).filter(Boolean));
-  const updates=rows.filter(x=>(x.id&&ids.has(x.id))||(store==='diaries'&&x.diary_date&&dates.has(x.diary_date))).length;
+  const rows=incoming?.[store]||[],existing=current?.[store]||[],ids=new Set(existing.map(x=>x.id).filter(Boolean)),keys=new Set(existing.map(x=>dedupeKey(store,x)));
+  const updates=rows.filter(x=>(x.id&&ids.has(x.id))||keys.has(dedupeKey(store,x))).length;
   perStore[store]={incoming:rows.length,updates,new:rows.length-updates};incomingCount+=rows.length;updateCount+=updates;newCount+=rows.length-updates;
  }
  return {perStore,incomingCount,updateCount,newCount};
