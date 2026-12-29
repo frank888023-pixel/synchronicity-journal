@@ -5,3 +5,5 @@
 .monthgrid button em{position:absolute;top:1px;right:2px;font-size:8px;font-style:normal;color:#c18e57}.monthgrid button.hasdata:after{bottom:3px}
 .reviewcontrast{background:#f2f7f2;border-radius:10px;padding:12px;margin-top:12px}.reviewcontrast p{font-size:13px;margin:6px 0 12px}.meaning textarea{width:100%}.meaning input{width:100%}
 .aspectmatrix{overflow-x:auto;max-width:100%;padding-bottom:8px}.aspectmatrix .aspectrow{display:grid;grid-template-columns:100px repeat(12,minmax(75px,1fr));gap:6px;min-width:1000px;align-items:center}.aspectmatrix .aspectrow span{font-size:11px;color:#6f8878;background:#f2f7f2;border-radius:6px;padding:5px;text-align:center}.aspectmatrix .aspectrow b{position:sticky;left:0;background:#fbfcf8}
+
+.monthgrid button{min-height:48px;padding:4px 2px 8px}.calendarTarot{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:8px;line-height:1.1;color:#789081;margin-top:2px}.monthgrid button.selected .calendarTarot{color:#476d55}
