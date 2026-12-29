@@ -7,7 +7,7 @@ import {drawCards,buildInterpretation} from './engines/tarot.js';
 import {moonInfo,chartData,positions,signOf,aspectBetween,zonedDateTime} from './engines/astronomy.js';
 import {getAll,save,remove} from './lib/dataAdapter.js';
 import * as local from './lib/storage.js';
-import {validateBackup,downloadJSON,downloadCSV,parseBackupCSV,backupStats} from './lib/backup.js';
+import {validateBackup,downloadJSON,downloadCSV,parseBackupCSV,backupStats,dedupeBackup} from './lib/backup.js';
 
 const CITY_OPTIONS=[
  ['基隆市','25.1276','121.7392','Asia/Taipei'],['臺北市','25.0330','121.5654','Asia/Taipei'],['新北市','25.0169','121.4628','Asia/Taipei'],['桃園市','24.9937','121.3009','Asia/Taipei'],['新竹市','24.8138','120.9675','Asia/Taipei'],['新竹縣','24.8387','121.0177','Asia/Taipei'],['苗栗縣','24.5602','120.8214','Asia/Taipei'],['臺中市','24.1477','120.6736','Asia/Taipei'],['彰化縣','24.0518','120.5161','Asia/Taipei'],['南投縣','23.9609','120.9719','Asia/Taipei'],['雲林縣','23.7092','120.4313','Asia/Taipei'],['嘉義市','23.4801','120.4491','Asia/Taipei'],['嘉義縣','23.4589','120.5740','Asia/Taipei'],['臺南市','22.9999','120.2269','Asia/Taipei'],['高雄市','22.6273','120.3014','Asia/Taipei'],['屏東縣','22.5519','120.5487','Asia/Taipei'],['宜蘭縣','24.7021','121.7378','Asia/Taipei'],['花蓮縣','23.9872','121.6015','Asia/Taipei'],['臺東縣','22.7972','121.0714','Asia/Taipei'],['澎湖縣','23.5711','119.5793','Asia/Taipei'],['金門縣','24.4493','118.3767','Asia/Taipei'],['連江縣','26.1605','119.9516','Asia/Taipei'],
@@ -128,7 +128,17 @@ export default function App(){
  async function deleteReading(r){if(!confirm('確定刪除此筆塔羅紀錄？'))return;try{await remove('tarot_readings',r.id,{mode,user});setReadings(old=>old.filter(x=>x.id!==r.id));setMessage('已刪除');}catch(e){setMessage(e.message)}}
  async function exportData(){try{const data={schema_version:2,exported_at:new Date().toISOString()};for(const s of local.STORES)data[s]=await getAll(s,{mode,user});downloadJSON(data);setMessage('JSON 備份已產生');}catch(e){setMessage('匯出失敗：'+e.message)}}
  async function exportCSVData(){try{const data={schema_version:2,exported_at:new Date().toISOString()};for(const s of local.STORES)data[s]=await getAll(s,{mode,user});downloadCSV(data);setMessage('CSV 備份已產生');}catch(e){setMessage('CSV 匯出失敗：'+e.message)}}
- async function importData(){if(!importPreview)return;try{const n=validateBackup(importPreview);if(!confirm('將 '+n+' 筆資料匯入目前空間。若有相同 ID，將更新該筆資料。是否繼續？'))return;if(mode==='guest'){await local.importAll(importPreview);await loadAll('guest',null);}else{for(const s of local.STORES)for(const row of (importPreview[s]||[]))await save(s,row,{mode:'cloud',user});await loadAll('cloud',user);}setShowImport(false);setImportPreview(null);setMessage('匯入完成。');}catch(e){setMessage('匯入失敗：'+e.message)}}
+ async function importData(){
+  if(!importPreview)return;
+  try{
+   const current={};for(const store of local.STORES)current[store]=await getAll(store,{mode,user});
+   const prepared=dedupeBackup(importPreview,current),n=validateBackup(prepared);
+   if(!confirm('將 '+n+' 筆去重後資料匯入目前空間；同日日記、相同牌組與相同人物出生資料會更新既有紀錄。是否繼續？'))return;
+   if(mode==='guest')await local.importAll(prepared);
+   else for(const store of local.STORES)for(const row of (prepared[store]||[]))await save(store,row,{mode:'cloud',user});
+   await loadAll(mode,user);setShowImport(false);setImportPreview(null);setImportStats(null);setMessage('匯入完成，重複資料已依日期、牌組或人物出生資料去重。');
+  }catch(e){setMessage('匯入未完整完成：'+e.message+'；請重新檢查資料後再試。')}
+ }
  async function onImportFile(e){const f=e.target.files?.[0];if(!f)return;try{const raw=await f.text(),data=f.name.toLowerCase().endsWith('.csv')?parseBackupCSV(raw):JSON.parse(raw),count=validateBackup(data),current={};for(const store of local.STORES)current[store]=await getAll(store,{mode,user});const stats=backupStats(data,current);setImportPreview(data);setImportStats(stats);setShowImport(true);setMessage('已讀取備份，共 '+count+' 筆資料');}catch(err){setMessage(err.message)}e.target.value='';}
  async function exportGuestData(){const data=await local.exportAll();downloadJSON(data,'synchronicity-journal-guest-backup.json');setMessage('本機訪客備份已產生');}
  async function clearGuest(){await local.clearAll();setGuestCounts(await local.counts());setTransfer(null);setTransferReport(null);setDiscardConfirm(false);setClearPhrase('');await loadAll(mode,user);setMessage('本機訪客資料已清除');}
