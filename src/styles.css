@@ -151,3 +151,18 @@ nav button.active:before{content:'';position:absolute;top:2px;width:18px;height:
  .stats>div{padding:8px 3px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
+
+
+/* Page-level rhythm and field grouping */
+.page-view{display:flex;flex-direction:column;gap:14px;min-width:0}
+.page-view>section{margin:0}
+.page-view>.date{margin:0 0 2px}
+.page-view>.intro{margin:0 0 4px}
+.page-view>.subtabs{margin:0 0 2px}
+.page-view>.page-title{margin:2px 0 2px}
+.page-view>small{line-height:1.55}
+.moods label{display:flex;align-items:center;gap:7px;margin:5px 0;font-size:12px;font-weight:500;letter-spacing:0}
+.moods label input[type=checkbox]{flex:0 0 auto;margin:0}
+.page-view .primary+.secondary,.page-view .secondary+.secondary{margin-top:7px}
+.page-view .muted{line-height:1.65}
+@media(max-width:560px){.page-view{gap:11px}.page-view>section{margin:0}.page-view>small{font-size:10px}}
