@@ -14,6 +14,28 @@ export function backupStats(incoming,current){
  }
  return {perStore,incomingCount,updateCount,newCount};
 }
+function dedupeKey(store,row){
+ if(store==='diaries')return row.diary_date?'date:'+row.diary_date:'id:'+row.id;
+ if(store==='tarot_readings')return 'tarot:'+[row.reading_date,(row.cards||[]).map(c=>c.id+':'+c.orientation).join(','),row.question||''].join('|');
+ if(store==='people')return 'person:'+[(row.birth_date||''),(row.birth_time||''),(row.latitude??''),(row.longitude??'')].join('|');
+ if(store==='app_settings')return 'setting:'+row.setting_key;
+ return 'id:'+row.id;
+}
+export function dedupeBackup(incoming,current){
+ const out={schema_version:2,exported_at:incoming.exported_at||new Date().toISOString()};
+ for(const store of STORES){
+  const base=current?.[store]||[],byKey=new Map(),byId=new Map();
+  for(const row of base){byKey.set(dedupeKey(store,row),row);if(row.id)byId.set(row.id,row);}
+  const written=new Map();
+  for(const row of incoming?.[store]||[]){
+   const existing=(row.id&&byId.get(row.id))||byKey.get(dedupeKey(store,row))||written.get(dedupeKey(store,row));
+   const next=existing?{...existing,...row,id:existing.id||row.id}:{...row};
+   written.set(dedupeKey(store,row),next);
+  }
+  out[store]=[...written.values()];
+ }
+ return out;
+}
 function csvEscape(value){const s=String(value??'');return /[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}
 export function backupToCSV(data){
  const rows=[['store','id','record_json']];
