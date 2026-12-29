@@ -193,3 +193,62 @@ nav button.active:before{content:'';position:absolute;top:2px;width:18px;height:
 .wheel-planet.is-selected{filter:drop-shadow(0 1px 2px rgba(90,105,75,.18))}
 .wheel-shell .wheel-hint{margin:8px 0 0;text-align:center;color:#8b9b8e;font-size:10px}
 @media(prefers-reduced-motion:reduce){.wheel-planet{transition:none}}
+
+
+/* Astrology results: clean hierarchy and readable aspect matrix */
+.astro-section-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:22px 0 12px}
+.astro-section-heading h3{margin:0 0 3px;color:#496b54;font-size:16px}
+.astro-section-heading small{font-size:10px;color:#91a294;line-height:1.5}
+.astro-count{flex:0 0 auto;padding:5px 9px;border-radius:999px;background:#edf4ec;color:#65836d;font-size:10px;font-weight:700}
+.astro-core-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 18px}
+.astro-core-card{min-width:0;padding:14px 15px;border:1px solid #e1eae0;border-radius:14px;background:linear-gradient(145deg,#fffefa,#f5f9f3)}
+.astro-core-card>small{display:block;margin-bottom:5px;color:#9a8a69;font-size:10px;letter-spacing:.06em}
+.astro-core-card>b{display:block;color:#4d6c56;font-size:14px}
+.astro-core-card p{margin:7px 0 0;color:#75877a;font-size:11px;line-height:1.7}
+.astro-aspect-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:10px 0 18px}
+.astro-aspect-card{display:flex;align-items:flex-start;gap:10px;min-width:0;padding:12px;border:1px solid #e4ebe3;border-radius:13px;background:#fafcf9}
+.astro-aspect-symbol{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;border-radius:10px;font-size:18px;font-weight:700}
+.astro-aspect-copy{min-width:0}
+.astro-aspect-copy>b{display:block;color:#4e6856;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+.astro-aspect-copy>b span{color:#a5b1a6;font-weight:400}
+.astro-aspect-copy>small{display:block;margin-top:3px;color:#89988b;font-size:10px;line-height:1.5}
+.astro-aspect-copy p{margin:5px 0 0;color:#7c8d80;font-size:10px;line-height:1.6}
+.conjunction{color:#92733d!important;background:#f6f0e3!important}
+.harmony{color:#557d69!important;background:#eaf3eb!important}
+.tension{color:#a76567!important;background:#f8eded!important}
+.minor{color:#6d8292!important;background:#edf2f5!important}
+.planet-aspect-tag{display:inline-flex;align-items:center;gap:4px;margin:3px 5px 3px 0;padding:5px 8px;border-radius:8px;font-size:10px;font-weight:600}
+.aspect-matrix-panel{margin:16px 0 20px;padding:0 0 12px;border:1px solid #dfe9df;border-radius:15px;background:#fbfdf9;overflow:hidden}
+.aspect-matrix-panel>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 15px;list-style:none;cursor:pointer;color:#4d6b57;font-size:13px}
+.aspect-matrix-panel>summary::-webkit-details-marker{display:none}
+.aspect-matrix-panel>summary:after{content:'⌄';color:#8da18f;font-size:16px}
+.aspect-matrix-panel[open]>summary:after{content:'⌃'}
+.aspect-matrix-panel>summary small{margin-left:auto;color:#96a498;font-size:10px;font-weight:400}
+.aspectmatrix-legend{display:flex;flex-wrap:wrap;gap:12px;padding:0 14px 12px;color:#829286;font-size:10px}
+.aspectmatrix-legend>span{display:inline-flex;align-items:center;gap:5px}
+.matrix-dot{display:inline-block;width:8px;height:8px;border-radius:50%}
+.matrix-dot.conjunction{background:#c5a56b!important}
+.matrix-dot.harmony{background:#80a68b!important}
+.matrix-dot.tension{background:#c88788!important}
+.matrix-dot.minor{background:#8ca2b2!important}
+.aspectmatrix-scroll{max-width:100%;overflow:auto;overscroll-behavior-x:contain;border-top:1px solid #e7eee6;border-bottom:1px solid #e7eee6;scrollbar-width:thin;scrollbar-color:#cbd9cc transparent}
+.aspectmatrix-grid{display:grid;gap:1px;width:max-content;min-width:100%;padding:1px;background:#e7eee7}
+.aspectmatrix-corner,.aspectmatrix-colhead,.aspectmatrix-rowhead,.aspectmatrix-slot{display:flex;align-items:center;justify-content:center;min-height:48px;background:#fbfcf8}
+.aspectmatrix-corner{position:sticky;left:0;z-index:3;justify-content:flex-start;padding:0 10px;color:#849487;font-size:10px;font-weight:700;background:#f1f6f0}
+.aspectmatrix-colhead{position:sticky;top:0;z-index:2;padding:5px 3px;color:#617b68;font-size:10px;font-weight:700;writing-mode:vertical-rl;min-height:64px;background:#f3f7f1}
+.aspectmatrix-rowhead{position:sticky;left:0;z-index:1;justify-content:flex-start;padding:0 10px;color:#55715d;font-size:11px;font-weight:700;background:#f5f8f3;box-shadow:2px 0 5px rgba(66,89,70,.035)}
+.aspectmatrix-slot{padding:3px;background:#fffefa}
+.aspectmatrix-cell{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:100%;min-height:38px;border-radius:8px}
+.aspectmatrix-cell b{font-size:15px;line-height:1.1}
+.aspectmatrix-cell small{font-size:9px;line-height:1.2;font-variant-numeric:tabular-nums}
+.aspectmatrix-empty,.aspectmatrix-diagonal{color:#c0cbc1;font-size:12px}
+.aspectmatrix-diagonal{color:#9cae9e}
+.aspectmatrix-note{margin:10px 14px 0;color:#94a196;font-size:10px;line-height:1.6}
+@media(max-width:560px){
+ .astro-core-grid,.astro-aspect-list{grid-template-columns:1fr}
+ .astro-core-card{padding:12px 13px}
+ .astro-aspect-list{gap:7px}
+ .astro-aspect-card{padding:10px}
+ .aspect-matrix-panel{margin-left:-3px;margin-right:-3px}
+ .aspectmatrix-colhead{min-height:58px}
+}
