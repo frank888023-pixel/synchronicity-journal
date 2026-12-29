@@ -17,7 +17,7 @@ export function backupStats(incoming,current){
 function dedupeKey(store,row){
  if(store==='diaries')return row.diary_date?'date:'+row.diary_date:'id:'+row.id;
  if(store==='tarot_readings')return 'tarot:'+[row.reading_date,(row.cards||[]).map(c=>c.id+':'+c.orientation).join(','),row.question||''].join('|');
- if(store==='people')return 'person:'+[(row.birth_date||''),(row.birth_time||''),(row.latitude??''),(row.longitude??'')].join('|');
+ if(store==='people')return row.birth_date?'person:'+[(row.birth_date||''),(row.birth_time||''),(row.latitude??''),(row.longitude??'')].join('|'):'id:'+row.id;
  if(store==='app_settings')return 'setting:'+row.setting_key;
  return 'id:'+row.id;
 }
