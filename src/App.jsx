@@ -163,17 +163,18 @@ export default function App(){
    const eventMap=new Map(),previousOrbs=new Map();
    for(let cursor=new Date(start);cursor<=end;cursor.setUTCDate(cursor.getUTCDate()+1)){
     const day=cursor.toISOString().slice(0,10),tp=await positions(zonedDateTime(day,'12:00','Asia/Taipei'));
-    const dayEvents=[];
+    const dayEvents=[],currentOrbs=new Map();
     for(const t of tp)for(const n of natalChart.positions){
      const bonus=(t.name==='太陽'||t.name==='月亮'||n.name==='太陽'||n.name==='月亮')?1.5:0;
      const hit=aspectBetween(t.longitude,n.longitude,bonus,{strict:strictAspects});
      if(!hit||hit.orb>2.5)continue;
      const house=natalHouseOf(n.longitude,natalChart.houses);
      const key=[t.name,n.name,hit.name].join('|'),previousOrb=previousOrbs.get(key),event={date:day,transit:t.name,transitSign:t.sign?.name||'',natal:n.name,natalSign:n.sign?.name||'',aspect:hit.name,orb:hit.orb,house,applyingSeparating:previousOrb===undefined?'待確認':hit.orb<previousOrb?'趨近':'遠離'};
-     previousOrbs.set(key,hit.orb);dayEvents.push(event);
+     currentOrbs.set(key,hit.orb);dayEvents.push(event);
      const old=eventMap.get(key);
      if(!old||hit.orb<old.orb)eventMap.set(key,event);
     }
+    previousOrbs.clear();currentOrbs.forEach((v,k)=>previousOrbs.set(k,v));
     for(const option of profiles){
      let dayScore=0;
      for(const event of dayEvents){
