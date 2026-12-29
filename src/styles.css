@@ -183,3 +183,13 @@ nav button.active:before{content:'';position:absolute;top:2px;width:18px;height:
 .legend-hard{background:#b96f70}.legend-soft{background:#7194ad}.legend-conj{background:#b58c4c}.legend-natal{background:#648b70}
 .wheel-footnote{margin:12px auto 0;max-width:480px;text-align:center;font-size:10px;line-height:1.7;color:#8b9b8e}
 @media(max-width:560px){.wheel-shell{margin:14px -3px 20px;padding:12px 8px 14px;border-radius:16px}.wheel-heading b{font-size:16px}.wheel-legend{gap:9px;font-size:9px}.wheel-footnote{font-size:9px;padding:0 8px}}
+
+/* Focused chart exploration */
+.wheel-planet{cursor:pointer;transform-box:fill-box;transform-origin:center;transition:opacity .18s ease}
+.wheel-planet:hover circle,.wheel-planet:focus circle,.wheel-planet.is-selected circle{stroke:#92784d;stroke-width:1.8}
+.wheel-planet:focus{outline:none}
+.wheel-planet:focus circle{stroke:#765c32;stroke-width:2.6;filter:drop-shadow(0 0 2px rgba(118,92,50,.25))}
+.wheel-planet:focus text{font-weight:700}
+.wheel-planet.is-selected{filter:drop-shadow(0 1px 2px rgba(90,105,75,.18))}
+.wheel-shell .wheel-hint{margin:8px 0 0;text-align:center;color:#8b9b8e;font-size:10px}
+@media(prefers-reduced-motion:reduce){.wheel-planet{transition:none}}
