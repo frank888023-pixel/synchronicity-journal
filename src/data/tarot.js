@@ -98,5 +98,5 @@ const pipCorrespondence={
 const courtElements={10:'土',11:'火',12:'水',13:'風'};
 export const deck=[
  ...majors.map((m,i)=>({id:'major-'+i,name:m[0],english:m[1],correspondence:m[2],suit:'major',element:'靈性',meanings:{upright:m[3],reversed:m[4]},reminder:m[5],keywords:m[3]})),
- ...suits.flatMap(s=>s.rows.map((r,i)=>({id:s.en.toLowerCase()+'-'+(i+1),name:s.zh+ranks[i],english:ranks[i]+' of '+s.en,suit:s.en,element:s.element,correspondence:i<10?pipCorrespondence[s.en][i+1]:s.element+'之'+courtElements[i],meanings:{upright:r[0],reversed:r[1]},reminder:r[2],keywords:r[0]})))
+ ...suits.flatMap(s=>s.rows.map((r,i)=>({id:s.en.toLowerCase()+'-'+(i+1),name:s.zh+ranks[i],english:ranks[i]+' of '+s.en,suit:s.en,element:s.element,correspondence:i<10?(i===0?s.element+'之根':pipCorrespondence[s.en][i]):s.element+'之'+courtElements[i],meanings:{upright:r[0],reversed:r[1]},reminder:r[2],keywords:r[0]})))
 ];
