@@ -26,7 +26,33 @@ const uuid=()=>crypto.randomUUID();
 const personKey=p=>[p.birth_date||'',p.birth_time||'',p.latitude??'',p.longitude??''].join('|');
 const tarotKey=r=>[r.reading_date,(r.cards||[]).map(c=>c.id+':'+c.orientation).join(','),r.question||''].join('|');
 const shortDate=d=>new Intl.DateTimeFormat('zh-TW',{month:'numeric',day:'numeric'}).format(new Date(d+'T12:00:00'));
-function createTarotShare(record){const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1920;const ctx=canvas.getContext('2d');ctx.fillStyle='#eef6f0';ctx.fillRect(0,0,1080,1920);ctx.strokeStyle='#c9ddd2';ctx.lineWidth=4;ctx.strokeRect(48,48,984,1824);ctx.textAlign='center';ctx.fillStyle='#5f8a72';ctx.font='600 44px Noto Serif TC,serif';ctx.fillText('共時日誌 · TAROT RECORD',540,150);ctx.fillStyle='#71877a';ctx.font='28px Noto Sans TC,sans-serif';ctx.fillText(record.reading_date||'',540,215);let y=315;if(record.question){ctx.fillStyle='#435b4c';ctx.font='600 34px Noto Serif TC,serif';ctx.fillText('「'+record.question.slice(0,28)+'」',540,y);y+=95;}const cards=record.cards||[],block=Math.min(230,Math.floor((1320-y)/Math.max(cards.length,1)));for(const card of cards){ctx.fillStyle='#fbfcf8';ctx.fillRect(100,y,880,block-18);ctx.strokeStyle='#d8e6db';ctx.strokeRect(100,y,880,block-18);ctx.fillStyle='#4f705b';ctx.font='600 38px Noto Serif TC,serif';if(card.position){ctx.fillStyle='#8a9c90';ctx.font='20px Noto Sans TC,sans-serif';ctx.fillText(card.position,540,y+32);}ctx.fillStyle='#4f705b';ctx.font='600 38px Noto Serif TC,serif';ctx.fillText(card.name,540,y+70);ctx.fillStyle='#8a9c90';ctx.font='24px Noto Sans TC,sans-serif';ctx.fillText((card.orientation==='reversed'?'逆位':'正位')+' · '+(card.english||''),540,y+100);ctx.fillStyle='#52675d';ctx.font='25px Noto Sans TC,sans-serif';const meaning=(card.meanings?.[card.orientation]||card.keywords||'').slice(0,52);ctx.fillText(meaning,540,y+150);ctx.fillStyle='#8a9c90';ctx.font='22px Noto Sans TC,sans-serif';ctx.fillText(card.correspondence||'',540,y+185);y+=block;}ctx.fillStyle='#5f8a72';ctx.font='600 32px Noto Serif TC,serif';ctx.fillText((record.share_tone||'牌義是死的、生活是活的').slice(0,32),540,1760);ctx.fillStyle='#92a397';ctx.font='20px Noto Sans TC,sans-serif';ctx.fillText('Synchronicity Journal',540,1830);canvas.toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='tarot-'+(record.reading_date||'record')+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);},'image/png');}
+function createTarotShare(record){
+ const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1920;
+ const ctx=canvas.getContext('2d'),cards=record.cards||[];
+ const loadImage=card=>new Promise(resolve=>{if(!card.imageUrl){resolve(null);return;}const img=new Image();img.crossOrigin='anonymous';img.onload=()=>resolve(img);img.onerror=()=>resolve(null);img.src=card.imageUrl;});
+ Promise.all(cards.map(loadImage)).then(images=>{
+  ctx.fillStyle='#eef6f0';ctx.fillRect(0,0,1080,1920);ctx.strokeStyle='#c9ddd2';ctx.lineWidth=4;ctx.strokeRect(48,48,984,1824);
+  ctx.textAlign='center';ctx.fillStyle='#5f8a72';ctx.font='600 44px Noto Serif TC,serif';ctx.fillText('共時日誌 · TAROT RECORD',540,145);
+  ctx.fillStyle='#71877a';ctx.font='28px Noto Sans TC,sans-serif';ctx.fillText(record.reading_date||'',540,205);
+  if(record.question){ctx.fillStyle='#435b4c';ctx.font='600 32px Noto Serif TC,serif';ctx.fillText('「'+record.question.slice(0,30)+'」',540,270);}
+  const count=cards.length,tiles=count===1?[{x:320,y:330,w:440,h:1220}]:count===2?[{x:115,y:360,w:390,h:1150},{x:575,y:360,w:390,h:1150}]:count===3?[{x:65,y:370,w:290,h:1060},{x:395,y:370,w:290,h:1060},{x:725,y:370,w:290,h:1060}]:cards.map((_,i)=>i<3?{x:65+i*330,y:340,w:290,h:620}:{x:230+(i-3)*330,y:1010,w:290,h:620});
+  cards.forEach((card,i)=>{
+   const tile=tiles[i];if(!tile)return;const {x,y,w,h}=tile;
+   ctx.fillStyle='#fbfcf8';ctx.fillRect(x,y,w,h);ctx.strokeStyle='#c9ddd2';ctx.lineWidth=3;ctx.strokeRect(x,y,w,h);
+   if(card.position){ctx.fillStyle='#789081';ctx.font='22px Noto Sans TC,sans-serif';ctx.fillText(card.position,x+w/2,y+35);}
+   const img=images[i],maxW=w*.76,maxH=h*.70;
+   if(img){const ratio=Math.min(maxW/img.width,maxH/img.height),iw=img.width*ratio,ih=img.height*ratio;ctx.drawImage(img,x+(w-iw)/2,y+(card.position?52:24),iw,ih);}
+   else{ctx.fillStyle='#e5eee6';ctx.fillRect(x+w*.16,y+45,w*.68,h*.62);ctx.fillStyle='#5f8a72';ctx.font='600 30px Noto Serif TC,serif';ctx.fillText(card.name,x+w/2,y+h*.38);}
+   ctx.fillStyle='#4f705b';ctx.font='600 28px Noto Serif TC,serif';ctx.fillText(card.name,x+w/2,y+h-112);
+   ctx.fillStyle='#71877a';ctx.font='22px Noto Sans TC,sans-serif';ctx.fillText(card.orientation==='reversed'?'逆位':'正位',x+w/2,y+h-75);
+   ctx.font='18px Noto Sans TC,sans-serif';ctx.fillText((card.correspondence||'').slice(0,22),x+w/2,y+h-40);
+  });
+  ctx.fillStyle='#5f8a72';ctx.font='600 31px Noto Serif TC,serif';ctx.fillText((record.share_tone||'牌義是死的、生活是活的').slice(0,32),540,1765);
+  ctx.fillStyle='#92a397';ctx.font='19px Noto Sans TC,sans-serif';ctx.fillText('Rider–Waite–Smith · Pamela Colman Smith · Public Domain',540,1820);
+  try{canvas.toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='tarot-'+(record.reading_date||'record')+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);},'image/png');}
+  catch(e){alert('圖片來源限制導致無法產生分享圖，請稍後再試。');}
+ });
+}
 const aspectHint=n=>n==='合相'?'兩股力量集中，主題容易被放大。':n==='三分相'?'兩個領域較容易互相支持，可順勢整合。':n==='六分相'?'出現可運用的合作空間，需要主動回應。':n==='四分相'?'兩股力量產生摩擦，適合調整方法與優先順序。':'兩端需求拉扯，適合重新協調界線與平衡。';
 const degree=d=>{const n=((d%360)+360)%360;return Math.floor(n%30)+'°'+String(Math.floor((n%1)*60)).padStart(2,'0')+'′';};
 const dailyText=(moon)=>{
