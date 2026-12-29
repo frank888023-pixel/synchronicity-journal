@@ -154,12 +154,12 @@ export default function App(){
    }
    const turningPoints=[...eventMap.values()].sort((a,b)=>a.orb-b.orb).slice(0,20);
    const enriched=profiles.map(option=>{
-    option.score=option.dailyScores.reduce((sum,x)=>sum+x.score,0)/Math.max(option.dailyScores.length,1);
+    const activeDays=option.dailyScores.filter(x=>Math.abs(x.score)>.05);option.score=activeDays.reduce((sum,x)=>sum+x.score,0)/Math.max(activeDays.length,1);
     const best=option.dailyScores.filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,3);
     const worst=option.dailyScores.filter(x=>x.score<0).sort((a,b)=>a.score-b.score).slice(0,3);
     option.bestDates=best.map(x=>x.date);option.roughDates=worst.map(x=>x.date);
-    option.supportive=turningPoints.filter(x=>aspectPolarity(x.aspect,x.transit)>0).slice(0,3);
-    option.friction=turningPoints.filter(x=>aspectPolarity(x.aspect,x.transit)<0).slice(0,3);
+    option.supportive=turningPoints.filter(x=>aspectPolarity(x.aspect,x.transit)>0&&option.theme.planets.includes(x.transit)&&(x.house==null||option.theme.houses.includes(x.house))).slice(0,3);
+    option.friction=turningPoints.filter(x=>aspectPolarity(x.aspect,x.transit)<0&&option.theme.planets.includes(x.transit)&&(x.house==null||option.theme.houses.includes(x.house))).slice(0,3);
     return {...option,...optionSignalText(option),themeLabel:option.theme.label,score:Number(option.score.toFixed(3))};
    });
    const result={title:decisionTitle||'抉擇分析',start_date:decisionStart,end_date:decisionEnd,scan:'每日正午行運快照',options:enriched,turningPoints};
