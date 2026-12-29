@@ -121,6 +121,7 @@ function transitReminders(hits){
  if(hits.some(x=>['三分相','六分相'].includes(x.aspect)))out.push('支持相位提供的是可運用的空間，仍需要主動溝通、安排資源並採取行動。');
  if(hits.some(x=>x.aspect==='合相'))out.push('合相會放大相關主題；留意自己是否過度投入或忽略其他面向。');
  if(!out.length)out.push('沒有特別緊密的主要相位時，可回到日常節奏與實際條件，不必刻意尋找重大訊號。');
+ if(out.length<2)out.push('把今天的觀察轉成一件可確認的小事，例如核對資訊、安排時間或釐清溝通期待。');
  return out.slice(0,3);
 }
 function buildContrastText(record){
