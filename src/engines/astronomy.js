@@ -35,8 +35,8 @@ const MINOR_KEYS={chiron:'Chiron',ceres:'Ceres',pallas:'Pallas',juno:'Juno',vest
 async function optionalMinorPositions(date,options){
  const names=Object.entries(MINOR_KEYS).filter(([key])=>options[key]).map(([,name])=>name);
  if(!names.length)return [];
- const {minorBodyPositions}=await import('@zodiacs/engine/minor-bodies');
- return minorBodyPositions(date,names).map(mapBody);
+ const mod=await import('@zodiacs/engine/minor-bodies'),specs={Chiron:mod.chiron,Ceres:mod.ceres,Pallas:mod.pallas,Juno:mod.juno,Vesta:mod.vesta};
+ return names.map(name=>mapBody(mod.minorBodyPosition(specs[name],date)));
 }
 function optionalPoints(chart,options){
  const wanted=new Set();
