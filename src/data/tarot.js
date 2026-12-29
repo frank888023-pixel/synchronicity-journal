@@ -89,7 +89,14 @@ const suits=[
 ]}
 ];
 const ranks=['一','二','三','四','五','六','七','八','九','十','侍者','騎士','皇后','國王'];
+const pipCorrespondence={
+ Wands:['','火星在牡羊座','太陽在牡羊座','金星在牡羊座','土星在獅子座','木星在獅子座','火星在獅子座','水星在射手座','月亮在射手座','土星在射手座'],
+ Cups:['','金星在巨蟹座','水星在巨蟹座','月亮在巨蟹座','火星在天蠍座','太陽在天蠍座','金星在天蠍座','土星在雙魚座','木星在雙魚座','火星在雙魚座'],
+ Swords:['','月亮在天秤座','土星在天秤座','木星在天秤座','金星在水瓶座','水星在水瓶座','月亮在水瓶座','木星在雙子座','火星在雙子座','太陽在雙子座'],
+ Pentacles:['','木星在摩羯座','火星在摩羯座','太陽在摩羯座','水星在金牛座','月亮在金牛座','土星在金牛座','太陽在處女座','金星在處女座','水星在處女座']
+};
+const courtElements={10:'土',11:'火',12:'水',13:'風'};
 export const deck=[
  ...majors.map((m,i)=>({id:'major-'+i,name:m[0],english:m[1],correspondence:m[2],suit:'major',element:'靈性',meanings:{upright:m[3],reversed:m[4]},reminder:m[5],keywords:m[3]})),
- ...suits.flatMap(s=>s.rows.map((r,i)=>({id:s.en.toLowerCase()+'-'+(i+1),name:s.zh+ranks[i],english:ranks[i]+' of '+s.en,suit:s.en,element:s.element,correspondence:s.astro,meanings:{upright:r[0],reversed:r[1]},reminder:r[2],keywords:r[0]})))
+ ...suits.flatMap(s=>s.rows.map((r,i)=>({id:s.en.toLowerCase()+'-'+(i+1),name:s.zh+ranks[i],english:ranks[i]+' of '+s.en,suit:s.en,element:s.element,correspondence:i<10?pipCorrespondence[s.en][i+1]:s.element+'之'+courtElements[i],meanings:{upright:r[0],reversed:r[1]},reminder:r[2],keywords:r[0]})))
 ];
