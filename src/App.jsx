@@ -26,7 +26,7 @@ const DIGNITIES={
  木星:{入廟:['射手座','雙魚座'],旺:['巨蟹座'],失勢:['雙子座','處女座'],落陷:['摩羯座']},
  土星:{入廟:['摩羯座','水瓶座'],旺:['天秤座'],失勢:['巨蟹座','獅子座'],落陷:['牡羊座']}
 };
-function planetDignity(planet,sign){const d=DIGNITIES[planet];if(!d)return '';return Object.entries(d).find(([,signs])=>signs.includes(sign))?.[0]||'中性';}
+function planetDignity(planet,sign){const d=DIGNITIES[planet];if(!d)return '';const tags=Object.entries(d).filter(([,signs])=>signs.includes(sign)).map(([name])=>name);return tags.join('・')||'中性';}
 function natalNarrative(planet,sign){return PLANET_ROLE[planet]+'呈現'+sign+'的特質：'+(SIGN_STYLE[sign]||'以個人經驗與具體情境觀察其表現。');}
 const moods=[['joyful','愉快'],['calm','平靜'],['confused','困惑'],['low','低落'],['anxious','焦慮']];
 const emptyDiary=d=>({diary_date:d,mood:null,life_log:''});
