@@ -25,7 +25,8 @@ const dateShift=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n)
 const uuid=()=>crypto.randomUUID();
 const personKey=p=>[p.birth_date||'',p.birth_time||'',p.latitude??'',p.longitude??''].join('|');
 const tarotKey=r=>[r.reading_date,(r.cards||[]).map(c=>c.id+':'+c.orientation).join(','),r.question||''].join('|');
-const shortDate=d=>new Intl.DateTimeFormat('zh-TW',{month:'numeric',day:'numeric'}).format(new Date(d+'T12:00:00'));\nconst cardImageFor=card=>card?.imageUrl||deck.find(c=>c.id===card?.id)?.imageUrl||'';
+const shortDate=d=>new Intl.DateTimeFormat('zh-TW',{month:'numeric',day:'numeric'}).format(new Date(d+'T12:00:00'));
+const cardImageFor=card=>card?.imageUrl||deck.find(c=>c.id===card?.id)?.imageUrl||'';
 function createTarotShare(record){
  const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1920;
  const ctx=canvas.getContext('2d'),cards=record.cards||[];
