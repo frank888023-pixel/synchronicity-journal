@@ -37,7 +37,8 @@ function elementLine(card){
  return lines[card.element]||'';
 }
 function compact(parts){return parts.filter(x=>typeof x==='string'&&x.trim()).join(' ')}
-// 組裝輸入僅限問題與抽出的牌面；不讀取直覺欄、心得、日記或回顧資料。\nfunction cardNarrative(card,orientation,question,position,index,count,frameKey){
+// 組裝輸入僅限問題與抽出的牌面；不讀取直覺欄、心得、日記或回顧資料。
+function cardNarrative(card,orientation,question,position,index,count,frameKey){
  const data=card[orientation],type=questionType(question),parts=[];
  parts.push(compact([data.meaning,data.core_feeling]));
  if(frameKey==='self-other-relationship'&&position==='我'){
@@ -55,9 +56,11 @@ function compact(parts){return parts.filter(x=>typeof x==='string'&&x.trim()).jo
   else if(frameKey==='situation-obstacle-advice'&&position==='阻力')parts.push(data.transition_sentence,data.tension,data.blind_spot);
   else if(frameKey==='situation-obstacle-advice'&&position==='建議')parts.push(data.transition_sentence,data.action_advice,data.daily_reminder);
   else parts.push(data.inner_state,data.outer_situation,data.transition_sentence);
-  if(type==='relationship')parts.push(data.relationship);
-  else if(type==='work')parts.push(data.work_finance);
-  else parts.push(data.action_advice);
+  if(!frameKey||frameKey==='custom'){
+   if(type==='relationship')parts.push(data.relationship);
+   else if(type==='work')parts.push(data.work_finance);
+   else parts.push(data.action_advice);
+  }
  }
  if(frameKey==='self-other-relationship'&&position==='關係')parts.push(data.transition_sentence,data.relationship,data.combinations);
  parts.push(data.closing_sentence);
