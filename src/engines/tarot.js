@@ -87,7 +87,7 @@ export function buildInterpretation(cards,question='',options={}){
    const frames={'past-present-future':['過去','現在','未來'],'situation-process-result':['現況','過程','結果'],'self-other-relationship':['我','對方','關係'],'situation-obstacle-advice':['現況','阻力','建議']};
    position=frames[frame.key]?.[index]||'';
   }
-  const narrative=cardNarrative(data,orientation,question,position,index,cards.length,frame?.key||'');
+  const narrative=cardNarrative(card,orientation,question,position,index,cards.length,frame?.key||'');
   return {card:card.name_zh,orientation,position:options.drawMode==='physical'?position:'',narrative,body:narrative,context:'',reminder:data.daily_reminder,correspondence:card.correspondence||'',meaning:data.meaning,coreFeeling:data.core_feeling};
  });
  const frameName=frame?.name||'';
