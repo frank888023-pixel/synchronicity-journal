@@ -37,7 +37,7 @@ function elementLine(card){
  return lines[card.element]||'';
 }
 function compact(parts){return parts.filter(x=>typeof x==='string'&&x.trim()).join(' ')}
-function cardNarrative(card,orientation,question,position,index,count,frameKey){
+// 組裝輸入僅限問題與抽出的牌面；不讀取直覺欄、心得、日記或回顧資料。\nfunction cardNarrative(card,orientation,question,position,index,count,frameKey){
  const data=card[orientation],type=questionType(question),parts=[];
  parts.push(compact([data.meaning,data.core_feeling]));
  if(frameKey==='self-other-relationship'&&position==='我'){
@@ -47,7 +47,7 @@ function cardNarrative(card,orientation,question,position,index,count,frameKey){
  }else{
   if(frameKey==='past-present-future'&&position==='過去')parts.push(data.inner_state);
   else if(frameKey==='past-present-future'&&position==='現在')parts.push(data.inner_state,data.outer_situation);
-  else if(frameKey==='past-present-future'&&position==='未來')parts.push(data.transition_sentence,data.timing);
+  else if(frameKey==='past-present-future'&&position==='未來')parts.push(data.transition_sentence,data.timing,data.action_advice);
   else if(frameKey==='situation-process-result'&&position==='現況')parts.push(data.inner_state,data.outer_situation);
   else if(frameKey==='situation-process-result'&&position==='過程')parts.push(data.transition_sentence,data.tension,data.blind_spot);
   else if(frameKey==='situation-process-result'&&position==='結果')parts.push(data.transition_sentence,data.timing,data.yes_no_tendency);
@@ -60,7 +60,7 @@ function cardNarrative(card,orientation,question,position,index,count,frameKey){
   else parts.push(data.action_advice);
  }
  if(frameKey==='self-other-relationship'&&position==='關係')parts.push(data.transition_sentence,data.relationship,data.combinations);
- if(!(frameKey==='situation-process-result'&&position==='結果'))parts.push(data.closing_sentence);
+ parts.push(data.closing_sentence);
  const element=elementLine(card);
  if(element)parts.push(element);
  if(index===count-1&&data.reflection_question)parts.push(data.reflection_question);
